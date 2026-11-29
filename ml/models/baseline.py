@@ -8,7 +8,11 @@ import time
 from collections import OrderedDict
 from functools import lru_cache
 
-from ml.prompts_v2 import PROMPTS, QUOTE_TEMPLATE, TEMPLATE, choose_segments, split_segments
+from ml.models.evidence_policy import issue_for
+from ml.prompts_v2 import (
+    LAB5_GUARD_MODES, LAB5_PROMPT_MODES, PROMPTS, QUOTE_TEMPLATE,
+    TEMPLATE, TEMPLATE_2, choose_segments, split_segments,
+)
 from ml.tools.evidence import read_segment_with_timeout
 from ml.tracing import record
 
@@ -70,7 +74,12 @@ def prepare_segments(resume_text):
 
 def build_prompt(requirements, segments, method="quote"):
     payload = json.dumps({"requirements": requirements, "segments": segments}, ensure_ascii=False)
-    instruction = TEMPLATE if method != "quote" else QUOTE_TEMPLATE
+    if method == "quote":
+        instruction = QUOTE_TEMPLATE
+    elif method in LAB5_PROMPT_MODES:
+        instruction = TEMPLATE_2
+    else:
+        instruction = TEMPLATE
     return f"<|im_start|>user\n{instruction}{payload}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
@@ -91,6 +100,8 @@ def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None)
                     tool_timeouts.append(key)
                 continue
             if row is not None:
+                if method in LAB5_GUARD_MODES and issue_for(key, row["quote"]) is not None:
+                    continue
                 accepted[key] = row
         return accepted
     accepted = {}
@@ -111,9 +122,9 @@ def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None)
 
 
 def assess(assessment_id, requirements, resume_text):
-    method = os.getenv("AZPU_PROMPT_MODE", "segment")
+    method = os.getenv("AZPU_PROMPT_MODE", "guard5")
     if method != "quote" and method not in PROMPTS:
-        method = "segment"
+        method = "guard5"
     segments = prepare_segments(resume_text)
     if method in PROMPTS:
         segments = split_segments(segments)

@@ -6,7 +6,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
-from ml.models.baseline import assess
+from ml.models.baseline import assess, prepare_segments
+from ml.models.evidence_policy import review_question
+from ml.prompts_v2 import split_segments
 
 router = APIRouter()
 
@@ -36,6 +38,7 @@ async def assess_resume(payload: AssessmentRequest):
     assessment_id = str(uuid4())
     requirements = [item.model_dump() for item in payload.requirements]
     citations, reason = await run_in_threadpool(assess, assessment_id, requirements, payload.resume_text)
+    segments = split_segments(prepare_segments(payload.resume_text))
     findings = []
     for item in requirements:
         if item["id"] in citations:
@@ -43,7 +46,7 @@ async def assess_resume(payload: AssessmentRequest):
         else:
             finding = {
                 "status": "needs_review",
-                "question": f"Какой ваш практический опыт подтверждает требование «{item['text']}»?",
+                "question": review_question(item["id"], item["text"], segments),
             }
         findings.append({"requirement_id": item["id"], **finding})
     result = {"assessment_id": assessment_id, "state": "manual_review" if reason else "evidence_ready", "findings": findings}
