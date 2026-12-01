@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZPU — Мониторинг</title>
+<h1>Мониторинг AZPU</h1>
+<p id="status" role="status"></p>
+<h2>Метрики с запуска процесса</h2>
+<pre id="metrics"></pre>
+<h2>Алерты по токенам</h2>
+<pre id="alerts"></pre>
+<h2>Журнал событий</h2>
+<pre id="logs"></pre>
+<h2>Трейсы API и модели по ID оценки</h2>
+<pre id="traces"></pre>
+<script>
+async function refresh() {
+  const status = document.getElementById('status');
+  try {
+    const response = await fetch('./ops/status', {cache: 'no-store'});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const traces = {};
+    for (const event of data.logs) {
+      (traces[event.assessment_id] ??= []).push(event);
+    }
+    for (const [id, value] of Object.entries({...data, traces})) {
+      document.getElementById(id).textContent = JSON.stringify(value, null, 2);
+    }
+    status.textContent = `Обновлено: ${new Date().toLocaleTimeString()}`;
+  } catch (error) {
+    status.textContent = `Ошибка обновления: ${error.message}`;
+  } finally {
+    setTimeout(refresh, 5000);
+  }
+}
+refresh();
+</script>
+</html>

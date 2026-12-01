@@ -11,6 +11,7 @@ from functools import lru_cache
 from ml.prompts_v2 import PROMPTS, QUOTE_TEMPLATE, TEMPLATE, choose_segments, split_segments
 from ml.tools.evidence import read_segment
 from ml.tracing import record
+from ml.tracing.telemetry import observe
 
 PROMPT_VERSION = "azpu-extract-v2"
 MAX_INPUT = 2000
@@ -131,19 +132,22 @@ def assess(assessment_id, requirements, resume_text):
                         "latency_ms": round((time.perf_counter() - started) * 1000, 2),
                         "validated_count": len(citations)}, prompt=prompt, response="")
                 return citations, None
-            attempt = False
+            alert = None
             try:
                 engine = _engine(path)
                 grammar = _grammar(tuple(item["id"] for item in requirements), method)
                 event["input_tokens"] = len(engine.tokenize(prompt.encode(), special=True))
                 if event["input_tokens"] > MAX_INPUT:
                     reason = "context_limit"
+                    event["status"] = "blocked"
+                    alert = "input_token_limit"
                 else:
-                    attempt = True
                     reply = engine(prompt, max_tokens=MAX_OUTPUT, temperature=0.0, grammar=grammar)
                     raw = reply["choices"][0]["text"]
                     event["input_tokens"] = reply["usage"]["prompt_tokens"]
                     event["output_tokens"] = reply["usage"]["completion_tokens"]
+                    if event["output_tokens"] >= MAX_OUTPUT:
+                        alert = "output_token_limit"
                     citations = validate(raw, requirements, segments, method)
                     event["status"] = "ok"
                     event["validated_count"] = len(citations)
@@ -155,7 +159,7 @@ def assess(assessment_id, requirements, resume_text):
                 reason = "invalid_model_output" if raw else "model_unavailable"
                 event["error_type"] = type(exc).__name__
             finally:
-                if attempt:
-                    event["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
-                    record(event, prompt=prompt, response=raw)
+                event["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
+                observe("model", event, alert=alert)
+                record(event, prompt=prompt, response=raw)
     return citations, reason

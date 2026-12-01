@@ -1,5 +1,6 @@
 """AI assessment endpoint matching the Lab 2 OpenAPI contract."""
 
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import APIRouter
@@ -8,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from backend.storage import save_assessment
 from ml.models.baseline import assess
+from ml.tracing.telemetry import observe
 
 router = APIRouter()
 
@@ -34,6 +36,7 @@ class AssessmentRequest(BaseModel):
 
 @router.post("/v1/ai/assessments")
 async def assess_resume(payload: AssessmentRequest):
+    started = perf_counter()
     assessment_id = str(uuid4())
     requirements = [item.model_dump() for item in payload.requirements]
     citations, reason = await run_in_threadpool(assess, assessment_id, requirements, payload.resume_text)
@@ -50,5 +53,11 @@ async def assess_resume(payload: AssessmentRequest):
     result = {"assessment_id": assessment_id, "state": "manual_review" if reason else "evidence_ready", "findings": findings}
     if reason:
         result["reason"] = reason
+    # The model can propose evidence only. Application code owns the write.
     await run_in_threadpool(save_assessment, result)
+    observe("api", {
+        "assessment_id": assessment_id,
+        "status": result["state"],
+        "latency_ms": round((perf_counter() - started) * 1000, 2),
+    })
     return result

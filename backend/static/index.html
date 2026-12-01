@@ -23,7 +23,7 @@ button.addEventListener('click', async () => {
   findings.replaceChildren();
 
   try {
-    const response = await fetch('/v1/ai/assessments', {
+    const response = await fetch('./v1/ai/assessments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
