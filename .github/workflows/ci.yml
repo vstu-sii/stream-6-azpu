@@ -2,6 +2,7 @@ name: CI
 on:
   pull_request:
   push:
+    branches: [main]
 
 jobs:
   prototype:
@@ -42,3 +43,31 @@ jobs:
           curl -fsS http://127.0.0.1:8080/api/healthz | grep -F '"mode":"stub"'
       - if: always()
         run: docker compose -f compose.dev.yml down
+
+  deploy-production:
+    name: Deploy production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [prototype, design]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: azpu-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy main to the VPS
+        env:
+          AZPU_DEPLOY_SSH_KEY: ${{ secrets.AZPU_DEPLOY_SSH_KEY }}
+        run: |
+          set -eu
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$AZPU_DEPLOY_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' '185.93.106.137 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII7IwrucUWQdlBeT6+kue/d8P0+RgnT9qgZ5OSced8dh' > "$ssh_dir/known_hosts"
+          ssh -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=30 \
+            root@185.93.106.137
+          curl --fail --silent --show-error --retry 5 --max-time 10 http://185.93.106.137/healthz

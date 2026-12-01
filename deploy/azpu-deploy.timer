@@ -1,9 +1,0 @@
-[Unit]
-Description=Check AZPU main for automatic deployments
-
-[Timer]
-OnBootSec=1min
-OnUnitInactiveSec=1min
-
-[Install]
-WantedBy=timers.target

@@ -63,10 +63,12 @@ docker compose -f compose.dev.yml down
 - [Staging](http://185.93.106.137/staging/) и [дашборд](http://185.93.106.137/staging/ops).
 - Staging использует тот же `compose.yaml`, отдельный Compose-проект, порт и том:
   `AZPU_HTTP_PORT=8001 docker compose -p staging up --build -d --wait`.
-- На VPS таймер `azpu-deploy.timer` раз в минуту проверяет GitHub `main`.
-  После обновления запускает `deploy/deploy-main.sh`, который собирает образ,
-  ждёт healthcheck и возвращает предыдущую версию при ошибке.
-  Результат виден через `journalctl -u azpu-deploy.service`.
+- GitHub Actions запускает `deploy-production` на push в `main` после успешных
+  проверок прототипа и архитектуры. Через SSH с закреплённым ключом хоста
+  workflow запускает `azpu-deploy.service` на VPS. Ключу CI разрешён только
+  запуск этой службы. Скрипт собирает образ для коммита, проверяет healthcheck
+  и выполняет откат на предыдущий образ при ошибке. Результат виден в Actions
+  и через `journalctl -u azpu-deploy.service`.
 - `/ops` показывает метрики процесса, последние события и трейсы по ID оценки.
   `/ops/status` отдаёт те же данные в JSON. В дашборде нет текста резюме
   и ответа модели. При превышении контекста API возвращает `manual_review`
