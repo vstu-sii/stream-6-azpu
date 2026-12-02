@@ -32,6 +32,10 @@ button.addEventListener('click', async () => {
         resume_text: 'Самостоятельно написал сервис на Python для обработки заявок.'
       })
     });
+    if (response.status === 503) {
+      status.textContent = 'Хранилище временно недоступно. Повторите оценку через 30 секунд.';
+      return;
+    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const result = await response.json();
     const summary = result.state === 'manual_review' ? 'Нужна ручная проверка' : 'Оценка сохранена';

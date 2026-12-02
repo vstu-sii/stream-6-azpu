@@ -24,6 +24,8 @@ jobs:
             jq -e '.metrics["alert.input_token_limit"] == 1 and (.alerts[0].status == "blocked") and (.logs | any(.stage == "api"))'
           docker compose restart app
           docker compose exec -T app python -c 'import json, os, sqlite3, sys; expected = json.load(sys.stdin); db = sqlite3.connect(os.environ["AZPU_DATABASE_PATH"]); row = db.execute("SELECT result_json FROM assessments WHERE id = ?", (expected["assessment_id"],)).fetchone(); assert row and json.loads(row[0]) == expected' < /tmp/azpu-assessment.json
+      - name: Verify model and database failure behavior
+        run: AZPU_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q app)")" bash scripts/check_failure_modes.sh
       - if: failure()
         run: docker compose logs
       - if: always()

@@ -1,9 +1,12 @@
 """AI assessment endpoint matching the Lab 2 OpenAPI contract."""
 
+import logging
+import sqlite3
 from time import perf_counter
 from uuid import uuid4
 
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
@@ -12,6 +15,7 @@ from ml.models.baseline import assess
 from ml.tracing.telemetry import observe
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class Requirement(BaseModel):
@@ -54,7 +58,16 @@ async def assess_resume(payload: AssessmentRequest):
     if reason:
         result["reason"] = reason
     # The model can propose evidence only. Application code owns the write.
-    await run_in_threadpool(save_assessment, result)
+    try:
+        await run_in_threadpool(save_assessment, result)
+    except (OSError, sqlite3.Error) as exc:
+        logger.warning("Assessment storage unavailable: %s (%s)", assessment_id, type(exc).__name__)
+        observe("api", {"assessment_id": assessment_id, "status": "storage_unavailable"})
+        return JSONResponse(
+            status_code=503,
+            content={"code": "storage_unavailable", "message": "Retry when storage is back"},
+            headers={"Retry-After": "30"},
+        )
     observe("api", {
         "assessment_id": assessment_id,
         "status": result["state"],
