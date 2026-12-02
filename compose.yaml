@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: ${AZPU_IMAGE:-${COMPOSE_PROJECT_NAME}-app}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AZPU_HTTP_PORT:-8000}:8000"
+    volumes:
+      - assessments:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  assessments:
