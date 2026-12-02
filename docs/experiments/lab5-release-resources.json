@@ -1,0 +1,8 @@
+{
+  "input_tokens": 283.8333333333333,
+  "output_tokens": 19.916666666666668,
+  "model_total_seconds": 36.651,
+  "sqlite_count": 16,
+  "model": "Qwen3-4B GGUF",
+  "prompt_version": "azpu-segments-1-verified"
+}
