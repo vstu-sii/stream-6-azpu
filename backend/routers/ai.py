@@ -1,14 +1,23 @@
 """AI assessment endpoint matching the Lab 2 OpenAPI contract."""
 
+import logging
+import sqlite3
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import APIRouter
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
-from ml.models.baseline import assess
+from backend.storage import save_assessment
+from ml.models.baseline import assess, prepare_segments
+from ml.models.evidence_policy import review_question
+from ml.prompts_v2 import split_segments
+from ml.tracing.telemetry import observe
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class Requirement(BaseModel):
@@ -33,9 +42,11 @@ class AssessmentRequest(BaseModel):
 
 @router.post("/v1/ai/assessments")
 async def assess_resume(payload: AssessmentRequest):
+    started = perf_counter()
     assessment_id = str(uuid4())
     requirements = [item.model_dump() for item in payload.requirements]
     citations, reason = await run_in_threadpool(assess, assessment_id, requirements, payload.resume_text)
+    segments = split_segments(prepare_segments(payload.resume_text))
     findings = []
     for item in requirements:
         if item["id"] in citations:
@@ -43,10 +54,26 @@ async def assess_resume(payload: AssessmentRequest):
         else:
             finding = {
                 "status": "needs_review",
-                "question": f"Какой ваш практический опыт подтверждает требование «{item['text']}»?",
+                "question": review_question(item["id"], item["text"], segments),
             }
         findings.append({"requirement_id": item["id"], **finding})
     result = {"assessment_id": assessment_id, "state": "manual_review" if reason else "evidence_ready", "findings": findings}
     if reason:
         result["reason"] = reason
+    # The model can propose evidence only. Application code owns the write.
+    try:
+        await run_in_threadpool(save_assessment, result)
+    except (OSError, sqlite3.Error) as exc:
+        logger.warning("Assessment storage unavailable: %s (%s)", assessment_id, type(exc).__name__)
+        observe("api", {"assessment_id": assessment_id, "status": "storage_unavailable"})
+        return JSONResponse(
+            status_code=503,
+            content={"code": "storage_unavailable", "message": "Retry when storage is back"},
+            headers={"Retry-After": "30"},
+        )
+    observe("api", {
+        "assessment_id": assessment_id,
+        "status": result["state"],
+        "latency_ms": round((perf_counter() - started) * 1000, 2),
+    })
     return result

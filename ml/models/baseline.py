@@ -8,9 +8,14 @@ import time
 from collections import OrderedDict
 from functools import lru_cache
 
-from ml.prompts_v2 import PROMPTS, QUOTE_TEMPLATE, TEMPLATE, choose_segments, split_segments
+from ml.models.evidence_policy import issue_for
+from ml.prompts_v2 import (
+    LAB5_GUARD_MODES, LAB5_PROMPT_MODES, PROMPTS, QUOTE_TEMPLATE,
+    TEMPLATE, TEMPLATE_2, choose_segments, split_segments,
+)
 from ml.tools.evidence import read_segment_with_timeout
 from ml.tracing import record
+from ml.tracing.telemetry import observe
 
 PROMPT_VERSION = "azpu-extract-v2"
 MAX_INPUT = 2000
@@ -70,7 +75,12 @@ def prepare_segments(resume_text):
 
 def build_prompt(requirements, segments, method="quote"):
     payload = json.dumps({"requirements": requirements, "segments": segments}, ensure_ascii=False)
-    instruction = TEMPLATE if method != "quote" else QUOTE_TEMPLATE
+    if method == "quote":
+        instruction = QUOTE_TEMPLATE
+    elif method in LAB5_PROMPT_MODES:
+        instruction = TEMPLATE_2
+    else:
+        instruction = TEMPLATE
     return f"<|im_start|>user\n{instruction}{payload}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
@@ -91,6 +101,8 @@ def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None)
                     tool_timeouts.append(key)
                 continue
             if row is not None:
+                if method in LAB5_GUARD_MODES and issue_for(key, row["quote"]) is not None:
+                    continue
                 accepted[key] = row
         return accepted
     accepted = {}
@@ -111,9 +123,9 @@ def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None)
 
 
 def assess(assessment_id, requirements, resume_text):
-    method = os.getenv("AZPU_PROMPT_MODE", "segment")
+    method = os.getenv("AZPU_PROMPT_MODE", "guard5")
     if method != "quote" and method not in PROMPTS:
-        method = "segment"
+        method = "guard5"
     segments = prepare_segments(resume_text)
     if method in PROMPTS:
         segments = split_segments(segments)
@@ -140,19 +152,22 @@ def assess(assessment_id, requirements, resume_text):
                         "latency_ms": round((time.perf_counter() - started) * 1000, 2),
                         "validated_count": len(citations)}, prompt=prompt, response="")
                 return citations, None
-            attempt = False
+            alert = None
             try:
                 engine = _engine(path)
                 grammar = _grammar(tuple(item["id"] for item in requirements), method)
                 event["input_tokens"] = len(engine.tokenize(prompt.encode(), special=True))
                 if event["input_tokens"] > MAX_INPUT:
                     reason = "context_limit"
+                    event["status"] = "blocked"
+                    alert = "input_token_limit"
                 else:
-                    attempt = True
                     reply = engine(prompt, max_tokens=MAX_OUTPUT, temperature=0.0, grammar=grammar)
                     raw = reply["choices"][0]["text"]
                     event["input_tokens"] = reply["usage"]["prompt_tokens"]
                     event["output_tokens"] = reply["usage"]["completion_tokens"]
+                    if event["output_tokens"] >= MAX_OUTPUT:
+                        alert = "output_token_limit"
                     tool_timeouts = []
                     citations = validate(raw, requirements, segments, method, tool_timeouts=tool_timeouts)
                     event["status"] = "ok"
@@ -167,7 +182,7 @@ def assess(assessment_id, requirements, resume_text):
                 reason = "invalid_model_output" if raw else "model_unavailable"
                 event["error_type"] = type(exc).__name__
             finally:
-                if attempt:
-                    event["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
-                    record(event, prompt=prompt, response=raw)
+                event["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
+                observe("model", event, alert=alert)
+                record(event, prompt=prompt, response=raw)
     return citations, reason
