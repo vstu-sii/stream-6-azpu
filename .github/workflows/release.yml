@@ -1,0 +1,32 @@
+name: Rebuild release
+on:
+  push:
+    tags: ['v*-lab']
+
+permissions:
+  contents: read
+
+jobs:
+  rebuild:
+    name: Clean rebuild ${{ matrix.attempt }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        attempt: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build from the release tag without a cache
+        run: docker compose build --no-cache
+      - name: Check tagged release
+        run: |
+          docker compose up -d --wait
+          curl -fsS http://127.0.0.1:8000/healthz | jq -e '.status == "ok"'
+          curl -fsS --max-time 180 -H 'Content-Type: application/json' \
+              -d '{"vacancy_revision":"release-check","requirements":[{"id":"python","text":"Python"}],"resume_text":"I built a production service in Python."}' \
+              http://127.0.0.1:8000/v1/ai/assessments |
+              jq -e '.state == "evidence_ready" and (.findings | length == 1)'
+          AZPU_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q app)")" bash scripts/check_failure_modes.sh
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
