@@ -23,6 +23,7 @@ let nextId = 1;
 let rows = [];
 let reviewedInput;
 let busy = false;
+let activeReview;
 
 function node(tag, value = '', className = '') {
   const element = document.createElement(tag);
@@ -234,7 +235,7 @@ function display(input, response, error = '') {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ['fields', 'submit', 'manual', 'example']) get(id).disabled = value;
+  for (const id of ['fields', 'submit', 'example']) get(id).disabled = value;
   get('load-example').disabled = value || !get('example').value;
   get('submit').textContent = value ? 'Идёт разбор…' : 'Проверить отклик';
 }
@@ -248,16 +249,19 @@ form.addEventListener('submit', async event => {
   if (busy || !validate()) return;
   const input = readInput();
   setBusy(true);
-  status('Проверяем резюме по требованиям.');
+  status('Проверяем резюме по требованиям. Можно перейти к ручному разбору.');
+  const request = new AbortController();
+  activeReview = request;
+  const timeout = setTimeout(() => request.abort(new DOMException('Timed out', 'TimeoutError')), 60000);
   try {
     const response = await fetch('./v1/ai/assessments', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(input),
-      signal: AbortSignal.timeout(20000)
+      signal: request.signal
     });
     if (response.status === 422) {
-      status('Проверьте вакансию, резюме и список требований. Введённые данные сохранены.', true);
+      status('Проверьте вакансию, резюме и список требований. Данные остались в форме.', true);
       return;
     }
     if (response.status === 503) {
@@ -274,15 +278,20 @@ form.addEventListener('submit', async event => {
     }
     status('');
   } catch {
-    display(input, null, 'Не удалось получить ответ от сервиса.');
-    status('');
+    if (request.signal.reason?.name !== 'AbortError') {
+      display(input, null, 'Не удалось получить ответ от сервиса.');
+      status('');
+    }
   } finally {
+    clearTimeout(timeout);
+    activeReview = undefined;
     setBusy(false);
   }
 });
 
 get('manual').addEventListener('click', () => {
   if (validate()) {
+    activeReview?.abort();
     status('');
     display(readInput(), null, 'Ручной разбор.');
   }
