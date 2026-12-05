@@ -9,6 +9,7 @@ import os
 import statistics
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import httpx
@@ -27,7 +28,7 @@ REQUIREMENTS = [
 ]
 
 
-async def run(path, output, cases=CASES):
+async def run(path, output, cases=CASES, *, measure_api=False):
     os.environ["AZPU_MODEL_PATH"] = str(path)
     with tempfile.TemporaryDirectory() as directory:
         trace = Path(directory) / "trace.jsonl"
@@ -38,17 +39,23 @@ async def run(path, output, cases=CASES):
         predictions = {}
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
             for case in cases:
+                started_at = time.perf_counter()
                 reply = await client.post("/v1/ai/assessments", json={
                     "vacancy_revision": "backend-v1", "requirements": REQUIREMENTS, "resume_text": case["resume"],
                 })
                 reply.raise_for_status()
                 result = reply.json()
                 predictions[case["id"]] = {f["requirement_id"] for f in result["findings"] if f["status"] == "evidenced"}
-                calls.append({"case": case["id"], "assessment_id": result["assessment_id"], "state": result["state"]})
+                call = {"case": case["id"], "assessment_id": result["assessment_id"], "state": result["state"]}
+                if measure_api:
+                    call["http_latency_ms"] = round((time.perf_counter() - started_at) * 1000, 2)
+                calls.append(call)
         events = {row["assessment_id"]: row for row in map(json.loads, trace.read_text().splitlines())}
     rows = [{**call, **events[call["assessment_id"]], "predicted": ",".join(sorted(predictions[call["case"]]))} for call in calls]
     fields = ["case", "assessment_id", "model", "prompt_version", "state", "status", "latency_ms",
               "input_tokens", "output_tokens", "validated_count", "error_type", "predicted"]
+    if measure_api:
+        fields.append("http_latency_ms")
     with output.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -64,8 +71,13 @@ async def run(path, output, cases=CASES):
         metrics = {"n": len(cases), "tp": tp, "fp": fp, "fn": fn,
                    "f1": round(2 * tp / max(2 * tp + fp + fn, 1), 3),
                    "exact": sum(predictions[k] == expected for k, expected in gold.items())}
+    api_measurement = {}
+    if measure_api:
+        api_times = sorted(row["http_latency_ms"] for row in rows)
+        api_measurement["http_p95_ms"] = api_times[math.ceil(0.95 * len(api_times)) - 1]
+        api_measurement["model_total_seconds"] = round(sum(times) / 1000, 3)
     return {
-        "model": path.name, **metrics, "p50_ms": round(statistics.median(times), 2),
+        "model": path.name, **metrics, **api_measurement, "p50_ms": round(statistics.median(times), 2),
         "p95_ms": times[math.ceil(0.95 * len(times)) - 1],
         "mean_input_tokens": statistics.mean(row["input_tokens"] for row in rows),
         "mean_output_tokens": statistics.mean(row["output_tokens"] for row in rows),

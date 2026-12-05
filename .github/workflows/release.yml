@@ -26,6 +26,14 @@ jobs:
               http://127.0.0.1:8000/v1/ai/assessments |
               jq -e '.state == "evidence_ready" and (.findings | length == 1)'
           AZPU_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q app)")" bash scripts/check_failure_modes.sh
+      - name: Run AI Lab 5 evaluation against the tagged container
+        if: matrix.attempt == 1
+        run: python3 docs/experiments/lab5_release.py --output lab5-release-eval.json
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.attempt == 1
+        with:
+          name: lab5-release-eval
+          path: lab5-release-eval.json
       - if: failure()
         run: docker compose logs
       - if: always()
