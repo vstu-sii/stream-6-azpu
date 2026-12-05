@@ -12,7 +12,8 @@ jobs:
       - run: docker compose up --build -d --wait
       - name: Check UI, real inference, and SQLite persistence
         run: |
-          curl -fsS http://127.0.0.1:8000/ | grep -F /v1/ai/assessments
+          curl -fsS http://127.0.0.1:8000/ | grep -F ./assets/review.js
+          curl -fsS http://127.0.0.1:8000/assets/review.js | grep -F /v1/ai/assessments
           curl -fsS --max-time 180 -H 'Content-Type: application/json' \
             -d '{"vacancy_revision":"ci-v1","requirements":[{"id":"python","text":"Hands-on Python development"}],"resume_text":"I built and maintained a production service in Python."}' \
             http://127.0.0.1:8000/v1/ai/assessments > /tmp/azpu-assessment.json

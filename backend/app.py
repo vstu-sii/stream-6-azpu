@@ -3,12 +3,14 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.routers.ai import router
 from ml.tracing.telemetry import snapshot
 
 app = FastAPI(title="AZPU AI Assessment")
 app.include_router(router)
+app.mount("/assets", StaticFiles(directory=Path(__file__).parent / "static"), name="assets")
 
 
 @app.exception_handler(RequestValidationError)
