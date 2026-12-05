@@ -8,8 +8,12 @@ import time
 from collections import OrderedDict
 from functools import lru_cache
 
-from ml.prompts_v2 import PROMPTS, QUOTE_TEMPLATE, TEMPLATE, choose_segments, split_segments
-from ml.tools.evidence import read_segment
+from ml.models.evidence_policy import issue_for
+from ml.prompts_v2 import (
+    LAB5_GUARD_MODES, LAB5_PROMPT_MODES, PROMPTS, QUOTE_TEMPLATE,
+    TEMPLATE, TEMPLATE_2, choose_segments, split_segments,
+)
+from ml.tools.evidence import read_segment_with_timeout
 from ml.tracing import record
 from ml.tracing.telemetry import observe
 
@@ -71,20 +75,36 @@ def prepare_segments(resume_text):
 
 def build_prompt(requirements, segments, method="quote"):
     payload = json.dumps({"requirements": requirements, "segments": segments}, ensure_ascii=False)
-    instruction = TEMPLATE if method != "quote" else QUOTE_TEMPLATE
+    if method == "quote":
+        instruction = QUOTE_TEMPLATE
+    elif method in LAB5_PROMPT_MODES:
+        instruction = TEMPLATE_2
+    else:
+        instruction = TEMPLATE
     return f"<|im_start|>user\n{instruction}{payload}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 
 
-def validate(raw, requirements, segments, method="quote"):
+def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None):
     parsed = json.loads(raw)
     ids = {item["id"] for item in requirements}
     if not isinstance(parsed, dict) or set(parsed) != ids:
         raise ValueError("Invalid model envelope")
     if method != "quote":
-        return {
-            key: row for key, value in parsed.items()
-            if (row := read_segment(segments, value)) is not None
-        }
+        accepted = {}
+        for key, segment_id in parsed.items():
+            if not isinstance(segment_id, str):
+                continue
+            try:
+                row = read_segment_with_timeout(segments, segment_id)
+            except TimeoutError:
+                if tool_timeouts is not None:
+                    tool_timeouts.append(key)
+                continue
+            if row is not None:
+                if method in LAB5_GUARD_MODES and issue_for(key, row["quote"]) is not None:
+                    continue
+                accepted[key] = row
+        return accepted
     accepted = {}
     for key, item in parsed.items():
         if not isinstance(item, dict):
@@ -103,9 +123,9 @@ def validate(raw, requirements, segments, method="quote"):
 
 
 def assess(assessment_id, requirements, resume_text):
-    method = os.getenv("AZPU_PROMPT_MODE", "segment")
+    method = os.getenv("AZPU_PROMPT_MODE", "guard5")
     if method != "quote" and method not in PROMPTS:
-        method = "segment"
+        method = "guard5"
     segments = prepare_segments(resume_text)
     if method in PROMPTS:
         segments = split_segments(segments)
@@ -148,10 +168,13 @@ def assess(assessment_id, requirements, resume_text):
                     event["output_tokens"] = reply["usage"]["completion_tokens"]
                     if event["output_tokens"] >= MAX_OUTPUT:
                         alert = "output_token_limit"
-                    citations = validate(raw, requirements, segments, method)
+                    tool_timeouts = []
+                    citations = validate(raw, requirements, segments, method, tool_timeouts=tool_timeouts)
                     event["status"] = "ok"
                     event["validated_count"] = len(citations)
-                    if cache_enabled:
+                    if tool_timeouts:
+                        event["evidence_tool_timeouts"] = len(tool_timeouts)
+                    if cache_enabled and not tool_timeouts:
                         _CACHE[cache_key] = citations
                         if len(_CACHE) > _CACHE_SIZE:
                             _CACHE.popitem(last=False)

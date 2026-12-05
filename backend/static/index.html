@@ -1,55 +1,68 @@
 <!doctype html>
 <html lang="ru">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AZPU — Отбор резюме</title>
-<main>
-  <h1>Отбор резюме под вакансию</h1>
-  <p>Демонстрация на синтетическом резюме. Вывод модели требует проверки рекрутером.</p>
-  <p><strong>Требование</strong> Самостоятельная разработка на Python</p>
-  <p><strong>Резюме</strong> Самостоятельно написал сервис на Python для обработки заявок.</p>
-  <button id="assess">Проверить пример</button>
-  <p id="status" role="status"></p>
-  <ul id="findings"></ul>
-</main>
-<script>
-const button = document.querySelector('#assess');
-const status = document.querySelector('#status');
-const findings = document.querySelector('#findings');
-
-button.addEventListener('click', async () => {
-  button.disabled = true;
-  status.textContent = 'Выполняется оценка…';
-  findings.replaceChildren();
-
-  try {
-    const response = await fetch('./v1/ai/assessments', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        vacancy_revision: 'demo-v1',
-        requirements: [{ id: 'python', text: 'Самостоятельная разработка на Python' }],
-        resume_text: 'Самостоятельно написал сервис на Python для обработки заявок.'
-      })
-    });
-    if (response.status === 503) {
-      status.textContent = 'Хранилище временно недоступно. Повторите оценку через 30 секунд.';
-      return;
-    }
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const result = await response.json();
-    const summary = result.state === 'manual_review' ? 'Нужна ручная проверка' : 'Оценка сохранена';
-    status.textContent = `${summary}. ID: ${result.assessment_id}`;
-    for (const item of result.findings) {
-      const row = document.createElement('li');
-      row.textContent = item.evidence?.quote ?? item.question;
-      findings.append(row);
-    }
-  } catch (error) {
-    status.textContent = `Не удалось получить оценку. ${error.message}`;
-  } finally {
-    button.disabled = false;
-  }
-});
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AZPU · Разбор отклика</title>
+  <link rel="stylesheet" href="./assets/review.css">
+  <script type="module" src="./assets/review.js"></script>
+</head>
+<body>
+  <header class="top"><div class="shell brand"><span class="mark" aria-hidden="true">A</span><strong>AZPU</strong><span>Инструменты рекрутера</span></div></header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Разбор отклика</h1>
+      <p>Сверьте резюме с требованиями вакансии и подготовьте вопросы к разговору.</p>
+    </div>
+    <div class="workspace">
+      <form id="assessment" class="panel input-panel">
+        <h2>Исходные данные</h2>
+        <div class="samples">
+          <label for="example">Учебные примеры</label>
+          <select id="example">
+            <option value="">Выберите пример</option>
+            <option value="plans">Личный опыт и планы</option>
+            <option value="team">Опыт команды</option>
+          </select>
+          <button type="button" class="secondary" id="load-example" disabled>Заполнить</button>
+        </div>
+        <fieldset id="fields">
+          <label for="vacancy">Вакансия или версия рубрики</label>
+          <input id="vacancy" name="vacancy" required maxlength="80" placeholder="Например, Python backend · v2">
+          <label for="resume">Текст резюме</label>
+          <textarea id="resume" name="resume" required maxlength="16000" rows="8" placeholder="Вставьте текст одного резюме"></textarea>
+          <p class="hint" id="data-notice" hidden>На публичном демо используйте синтетические данные.</p>
+          <div class="section-line"><h3>Требования вакансии</h3><span id="requirement-count" class="hint"></span></div>
+          <div id="requirements"></div>
+          <button type="button" class="secondary" id="add-requirement">+ Добавить требование</button>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" id="submit">Проверить отклик</button>
+          <button type="button" class="secondary" id="manual">Разобрать вручную</button>
+        </div>
+        <p id="form-status" role="status" class="feedback" hidden></p>
+      </form>
+      <section class="panel result-panel" aria-labelledby="results-heading">
+        <h2 id="results-heading" tabindex="-1">Карточка разбора</h2>
+        <div id="empty" class="empty">Здесь появятся цитаты и вопросы по требованиям вакансии.</div>
+        <div id="result" hidden>
+          <p id="result-summary" class="feedback"></p>
+          <p id="stale" class="hint" hidden>Форма изменена. Карточка относится к предыдущим данным.</p>
+          <div id="findings"></div>
+          <section id="notes" class="notes" aria-labelledby="notes-heading">
+            <h3 id="notes-heading">Вопросы и следующий шаг</h3>
+            <label for="next-step">Что делать дальше</label>
+            <textarea id="next-step" rows="2" placeholder="Например, уточнить опыт с FastAPI на интервью"></textarea>
+            <div class="actions">
+              <button type="button" class="secondary" id="copy-questions">Скопировать выбранные вопросы</button>
+              <button type="button" class="secondary" id="copy-notes">Скопировать заметку</button>
+            </div>
+            <p id="copy-status" role="status" class="hint" hidden></p>
+            <textarea id="copy-fallback" aria-label="Текст для копирования" rows="4" readonly hidden></textarea>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
 </html>

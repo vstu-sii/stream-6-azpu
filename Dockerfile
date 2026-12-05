@@ -11,11 +11,11 @@ WORKDIR /app
 COPY --from=build /wheels /wheels
 RUN pip install --no-cache-dir /wheels/*.whl && rm -rf /wheels
 RUN mkdir -p /models /data && curl -fsSL --retry 3 \
-    https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf \
-    -o /models/qwen.gguf && \
-    echo '9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031  /models/qwen.gguf' | sha256sum -c - && \
+    https://registry.ollama.ai/v2/library/qwen3/blobs/sha256:3e4cb14174460404e7a233e531675303b2fbf7749c02f91864fe311ab6344e4f \
+    -o /models/qwen3-4b.gguf && \
+    echo '3e4cb14174460404e7a233e531675303b2fbf7749c02f91864fe311ab6344e4f  /models/qwen3-4b.gguf' | sha256sum -c - && \
     chown 1000:1000 /data
-ENV AZPU_MODEL_PATH=/models/qwen.gguf AZPU_DATABASE_PATH=/data/assessments.sqlite3
+ENV AZPU_MODEL_PATH=/models/qwen3-4b.gguf AZPU_DATABASE_PATH=/data/assessments.sqlite3
 COPY backend backend
 COPY ml ml
 USER 1000:1000

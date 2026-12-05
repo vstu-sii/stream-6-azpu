@@ -12,7 +12,8 @@ jobs:
       - run: docker compose up --build -d --wait
       - name: Check UI, real inference, and SQLite persistence
         run: |
-          curl -fsS http://127.0.0.1:8000/ | grep -F /v1/ai/assessments
+          curl -fsS http://127.0.0.1:8000/ | grep -F ./assets/review.js
+          curl -fsS http://127.0.0.1:8000/assets/review.js | grep -F /v1/ai/assessments
           curl -fsS --max-time 180 -H 'Content-Type: application/json' \
             -d '{"vacancy_revision":"ci-v1","requirements":[{"id":"python","text":"Hands-on Python development"}],"resume_text":"I built and maintained a production service in Python."}' \
             http://127.0.0.1:8000/v1/ai/assessments > /tmp/azpu-assessment.json
@@ -24,6 +25,14 @@ jobs:
             jq -e '.metrics["alert.input_token_limit"] == 1 and (.alerts[0].status == "blocked") and (.logs | any(.stage == "api"))'
           docker compose restart app
           docker compose exec -T app python -c 'import json, os, sqlite3, sys; expected = json.load(sys.stdin); db = sqlite3.connect(os.environ["AZPU_DATABASE_PATH"]); row = db.execute("SELECT result_json FROM assessments WHERE id = ?", (expected["assessment_id"],)).fetchone(); assert row and json.loads(row[0]) == expected' < /tmp/azpu-assessment.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Exercise Product use cases in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/azpu-browser" --no-audit --no-fund playwright@1.65.2
+          "$RUNNER_TEMP/azpu-browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/azpu-browser/node_modules" node tests/recruiter_ui.cjs
       - name: Verify model and database failure behavior
         run: AZPU_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q app)")" bash scripts/check_failure_modes.sh
       - if: failure()
