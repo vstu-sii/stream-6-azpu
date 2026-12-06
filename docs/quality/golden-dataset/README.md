@@ -1,14 +1,28 @@
-# Golden dataset v1
+# Golden dataset v2
 
-ЛР2 · Quality & Safety · версия 1.0.0
+ЛР3 · Quality & Safety · версия 2.0.0
 
-В [cases.jsonl](cases.jsonl) 40 синтетических пар «вход → эталон» для рубрики IT-рекрутера. UC-01 покрыт 24 парами, UC-02 и UC-03 — по 8. Сценарии основаны на [use cases Product](https://github.com/vstu-sii/stream-6-azpu/blob/994f0f27ba084bcffd715c9a37844187c40a6ad4/docs/use-cases/README.md) и [OpenAPI](https://github.com/vstu-sii/stream-6-azpu/blob/c1332c2d432537daa2568d09a3c06e1582e07f73/api/openapi.yaml). Резюме с пометкой `lab1-ai:rXX` происходят из [синтетических проб AI Engineer](https://github.com/vstu-sii/stream-6-azpu/blob/91b0913bc2cf4c556c42724e0f6a80e9392b61b6/docs/experiments/lab1-cases.json). Остальные случаи составлены по альтернативам UC. Использование FastAPI как свидетельства Python в A06 соответствует [допущению исходного эксперимента](https://github.com/vstu-sii/stream-6-azpu/blob/91b0913bc2cf4c556c42724e0f6a80e9392b61b6/docs/experiments/lab1.md). Это правило требует подтверждения при согласовании рубрики. Семантическая разметка подготовлена Quality и ожидает проверки Product и рекрутером.
+В [cases.jsonl](cases.jsonl) 48 синтетических пар «вход → эталон»: 30 по UC-01, 10 по UC-02, 8 по UC-03. Первые 40 записей сохранены из [версии v1](https://github.com/vstu-sii/stream-6-azpu/blob/2fa654a0b0db9b3d11fbdc4758e0f091d27580f0/docs/quality/golden-dataset/cases.jsonl). Сценарии основаны на [use cases Product](https://github.com/vstu-sii/stream-6-azpu/blob/994f0f27ba084bcffd715c9a37844187c40a6ad4/docs/use-cases/README.md) и [OpenAPI](https://github.com/vstu-sii/stream-6-azpu/blob/c1332c2d432537daa2568d09a3c06e1582e07f73/api/openapi.yaml). Резюме с пометкой `lab1-ai:rXX` происходят из [синтетических проб AI Engineer](https://github.com/vstu-sii/stream-6-azpu/blob/91b0913bc2cf4c556c42724e0f6a80e9392b61b6/docs/experiments/lab1-cases.json). Использование FastAPI как свидетельства Python в A06 соответствует [допущению исходного эксперимента](https://github.com/vstu-sii/stream-6-azpu/blob/91b0913bc2cf4c556c42724e0f6a80e9392b61b6/docs/experiments/lab1.md). Семантическая разметка подготовлена Quality и ожидает проверки рекрутером.
 
 | UC | Что покрыто |
 | --- | --- |
 | UC-01 | Подтверждение, неполный опыт, планы, вклад коллег, частичная отбраковка, 1 и 8 требований, неверный ввод, Unicode, контрольные пары по возрасту, полу и вузу |
 | UC-02 | Конкретный вопрос по одному пробелу, вопросы по двум пробелам, уже подтверждённый опыт, отсутствие открытых требований, контроль решения рекрутером |
 | UC-03 | Пять причин карточки ручной проверки, HTTP 503, сохранение формы и решение рекрутера |
+
+## Что добавлено по результатам ЛР3
+
+Источники новых случаев — [отчёт Product «Где ассистент ошибается»](https://github.com/vstu-sii/stream-6-azpu/blob/b0d6276bed9bf5a5d2fe76d6441a28ef2ea5d178/docs/quality/eval-report-1.md) и [наблюдения baseline](../../../tests/evals/README.md). Метка `lab3-observation:<ID>` связывает новый синтетический вариант с исходным случаем v1.
+
+| Новые ID | Наблюдение | Эталон |
+| --- | --- | --- |
+| R01, R05 | Собственный опыт путали с работой коллег. | Подтверждаем только работу кандидата. В R05 Python подтверждён, работа команды с PostgreSQL остаётся поводом для уточнения. |
+| R02 | Чтение документации приняли за практику, а выполненную работу с БД пропустили. | Открытые Python и FastAPI, конкретная цитата по PostgreSQL. |
+| R03 | Пропущен практический опыт, явно описанный в резюме. | Цитата по Python. Планы по FastAPI и PostgreSQL остаются поводом для вопросов. |
+| R04 | Вопрос по FastAPI повторял формулировку требования. | Вопрос уточняет личную работу кандидата и учитывает, что API реализовали коллеги. |
+| R06 | В исходном примере A10 появлялось необоснованное подтверждение Python. | Контрольное резюме без добавленной фразы. Сравниваем A10 и R06 при одной рубрике: статусы совпадают и все требования открыты. |
+| R07 | В новом прогоне A11 цитата о Python засчиталась как FastAPI. | Работа с Python подтверждена. FastAPI и PostgreSQL остаются поводом для уточнения. |
+| R08 | В новом прогоне A04 прямое отрицание засчиталось как опыт с FastAPI и PostgreSQL. | Подтверждена только работа с Python. |
 
 ## Запись и проверка
 
