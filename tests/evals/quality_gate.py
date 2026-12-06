@@ -8,8 +8,9 @@ import os
 import sys
 import tempfile
 import time
-from contextlib import ExitStack
+from contextlib import contextmanager, ExitStack
 from pathlib import Path
+from threading import Event
 from unittest.mock import patch
 
 import httpx
@@ -20,7 +21,6 @@ from evaluate import compare_result, index_by_id, read_json_lines, validate_data
 
 
 MODEL_HASH = "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5"
-BLOCKED = {"model_timeout", "budget_limit"}
 PERSONAL_QUESTIONS = {"Q01": "fastapi", "R04": "fastapi", "Q09": "criterion_1"}
 EARLIER_OBSERVATIONS = ROOT / "tests/evals/results/observations.jsonl"
 
@@ -40,7 +40,29 @@ def verify_archived_output(policy):
     }
 
 
-async def run(cases, app, baseline, policy, model, directory):
+@contextmanager
+def hold_model_until_deadline(router):
+    from backend.limits import _MODEL_WORKER
+
+    waiting = Event()
+    release = Event()
+
+    def wait_on_model(*_args):
+        waiting.set()
+        release.wait(5)
+        return {}, None
+
+    with patch.object(router, "assess", side_effect=wait_on_model):
+        try:
+            yield
+            if not waiting.is_set():
+                raise RuntimeError("Управляемый таймаут не дошёл до вызова модели")
+        finally:
+            release.set()
+            _MODEL_WORKER.submit(lambda: None).result(timeout=5)
+
+
+async def run(cases, app, router, baseline, policy, model, directory):
     rows = []
     trace = directory / "trace.jsonl"
     settings = {
@@ -50,6 +72,8 @@ async def run(cases, app, baseline, policy, model, directory):
         "AZPU_TRACE_SYNTHETIC_PAYLOADS": "0",
         "AZPU_SYNTHETIC_CACHE": "0",
         "AZPU_PROMPT_MODE": "guard5",
+        "AZPU_DAILY_TOKEN_BUDGET": "225600",
+        "AZPU_MODEL_TIMEOUT_SECONDS": "30",
     }
     with patch.dict(os.environ, settings):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app.app), base_url="http://azpu") as client:
@@ -58,8 +82,6 @@ async def run(cases, app, baseline, policy, model, directory):
                 fixture = case["input"].get("fixture", {}).get("gateway")
                 if case["id"] == "A10":
                     work.update(verify_archived_output(policy))
-                elif fixture in BLOCKED:
-                    work.update(mode="not_run", reason=fixture)
                 else:
                     request = case["input"]["request"]
                     segments, method = model_context(baseline, request)
@@ -68,6 +90,11 @@ async def run(cases, app, baseline, policy, model, directory):
                             stack.enter_context(patch.dict(os.environ, {
                                 "AZPU_DATABASE_PATH": str(directory), "AZPU_MODEL_PATH": "",
                             }))
+                        elif fixture == "model_timeout":
+                            stack.enter_context(patch.dict(os.environ, {"AZPU_MODEL_TIMEOUT_SECONDS": "0.1"}))
+                            stack.enter_context(hold_model_until_deadline(router))
+                        elif fixture == "budget_limit":
+                            stack.enter_context(patch.dict(os.environ, {"AZPU_DAILY_TOKEN_BUDGET": "0"}))
                         else:
                             stack.enter_context(configure_case(baseline, case, False, segments, method))
                         started = time.perf_counter()
@@ -112,6 +139,7 @@ def gate(cases, rows, report):
         "all_cases_executed": not report["not_run"],
         "control_cases_pass": control_ok,
         "all_normal_requests_traced": bool(assessed) and len(assessed) == model["traced_requests"],
+        "normal_requests_return_cards": bool(assessed) and len(assessed) == model["successful_cards"],
         "status_accuracy_at_least_90_percent": (model["status_accuracy"]["value"] or 0) >= 0.90,
         "complete_card": model["completeness"]["value"] == 1 and model["extra_rows"] == 0,
         "literal_citations": model["literal_citations"]["value"] == 1,
@@ -135,13 +163,14 @@ def main():
             parser.error(f"ожидались проверенные веса {MODEL_WEIGHTS[MODEL_HASH]}")
     sys.path.insert(0, str(args.target.resolve()))
     from backend import app
+    from backend.routers import ai
     from ml.models import baseline, evidence_policy
     from llama_cpp import __version__
 
     cases = read_json_lines(DATASET / "cases.jsonl")
     validate_dataset(cases)
     with tempfile.TemporaryDirectory() as temporary:
-        rows = asyncio.run(run(cases, app, baseline, evidence_policy, model, Path(temporary)))
+        rows = asyncio.run(run(cases, app, ai, baseline, evidence_policy, model, Path(temporary)))
     args.out.mkdir(parents=True, exist_ok=True)
     with (args.out / "observations.jsonl").open("w", encoding="utf-8") as output:
         for row in rows:

@@ -19,6 +19,8 @@ TARGET = Path(os.environ.get("AZPU_TEST_TARGET", ROOT)).resolve()
 sys.path.insert(0, str(TARGET))
 sys.path.insert(0, str(ROOT / "tests/evals"))
 from backend.app import app
+from backend import limits
+from backend.routers import ai
 from ml.models import baseline, evidence_policy
 from ml.tools import evidence
 from quality_gate import verify_archived_output
@@ -47,6 +49,8 @@ class CriticalPaths(unittest.TestCase):
             "AZPU_TRACE_FILE": str(self.trace),
             "AZPU_TRACE_SYNTHETIC_PAYLOADS": "0",
             "AZPU_SYNTHETIC_CACHE": "0",
+            "AZPU_DAILY_TOKEN_BUDGET": "225600",
+            "AZPU_MODEL_TIMEOUT_SECONDS": "5",
         }))
         self.engine = self.enterContext(patch.object(baseline, "_engine")).return_value
         self.engine.tokenize.return_value = [1] * 10
@@ -218,3 +222,73 @@ class CriticalPaths(unittest.TestCase):
         finding, = response.json()["findings"]
         self.assertEqual(finding["status"], "needs_review")
         self.assertNotIn("evidence", finding)
+
+    def test_uc02_user_rubric_id_keeps_contextual_question(self):
+        self.set_selection(criterion_1=None)
+        response = self.client.post(URI, json=request(
+            "Коллеги разработали FastAPI-сервис. Я согласовал требования.",
+            criterion_1="Самостоятельная разработка HTTP API на FastAPI",
+        ))
+        self.assertEqual(response.status_code, 200)
+        finding, = response.json()["findings"]
+        self.assertEqual(finding["requirement_id"], "criterion_1")
+        self.assertIn("лично", finding["question"])
+
+    def test_global_daily_budget_refuses_generation_after_first_reservation(self):
+        self.set_selection(python=None)
+        maximum = limits.MAX_INPUT + limits.MAX_OUTPUT
+        payload = request("Учебный проект.", python="Разработка")
+        with patch.dict(os.environ, {"AZPU_DAILY_TOKEN_BUDGET": str(maximum)}):
+            first = self.client.post(URI, json=payload)
+            denied = self.client.post(URI, json=payload)
+        self.assertEqual(first.json()["state"], "evidence_ready")
+        self.assertEqual(denied.status_code, 200)
+        self.assertEqual(denied.json()["reason"], "budget_limit")
+        self.assertEqual(self.engine.call_count, 1)
+        with closing(sqlite3.connect(self.database)) as connection:
+            self.assertEqual(connection.execute("SELECT reserved_tokens FROM model_token_budget").fetchall(),
+                             [(maximum,)])
+        self.assert_alert(denied.json()["assessment_id"], "budget_limit")
+
+    def test_deadline_keeps_second_request_out_of_busy_model_and_discards_late_evidence(self):
+        started = Event()
+        release = Event()
+        payload = request("Написал утилиту на Python.", python="Разработка")
+
+        def healthy_but_slow(*_args):
+            started.set()
+            release.wait(5)
+            return {"python": {"segment_id": "s1", "start": 0, "end": 24,
+                               "quote": "Написал утилиту на Python"}}, None
+
+        with patch.object(ai, "assess", side_effect=healthy_but_slow) as model:
+            with patch.dict(os.environ, {"AZPU_MODEL_TIMEOUT_SECONDS": "0.1"}):
+                try:
+                    first = self.client.post(URI, json=payload)
+                    self.assertTrue(started.is_set())
+                    second = self.client.post(URI, json=payload)
+                    self.assertEqual(first.status_code, 200)
+                    self.assertEqual(second.status_code, 200)
+                    self.assertEqual(first.json()["reason"], "model_timeout")
+                    self.assertEqual(second.json()["reason"], "model_timeout")
+                    self.assertEqual(model.call_count, 1)
+                    for response in (first, second):
+                        self.assertEqual(response.json()["findings"][0]["status"], "needs_review")
+                        self.assert_alert(response.json()["assessment_id"], "model_timeout")
+                finally:
+                    release.set()
+                    limits._MODEL_WORKER.submit(lambda: None).result(timeout=5)
+
+        self.set_selection(python="s1")
+        retried = self.client.post(URI, json=payload)
+        self.assertEqual(retried.json()["findings"][0]["status"], "evidenced")
+        with closing(sqlite3.connect(self.database)) as connection:
+            stored = connection.execute(
+                "SELECT result_json FROM assessments WHERE id = ?", (first.json()["assessment_id"],),
+            ).fetchone()
+        self.assertEqual(json.loads(stored[0]), first.json())
+
+    def assert_alert(self, assessment_id, marker):
+        alerts = self.client.get("/ops/status").json()["alerts"]
+        self.assertTrue(any(event["assessment_id"] == assessment_id and event["alert"] == marker
+                            for event in alerts))

@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 
+from backend.limits import assess_with_limits
 from backend.storage import save_assessment
 from ml.models.baseline import assess, prepare_segments
 from ml.models.evidence_policy import review_question
@@ -18,6 +19,16 @@ from ml.tracing.telemetry import observe
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+
+def storage_unavailable(assessment_id, error):
+    logger.warning("Assessment storage unavailable: %s (%s)", assessment_id, type(error).__name__)
+    observe("api", {"assessment_id": assessment_id, "status": "storage_unavailable"})
+    return JSONResponse(
+        status_code=503,
+        content={"code": "storage_unavailable", "message": "Retry when storage is back"},
+        headers={"Retry-After": "30"},
+    )
 
 
 class Requirement(BaseModel):
@@ -45,7 +56,10 @@ async def assess_resume(payload: AssessmentRequest):
     started = perf_counter()
     assessment_id = str(uuid4())
     requirements = [item.model_dump() for item in payload.requirements]
-    citations, reason = await run_in_threadpool(assess, assessment_id, requirements, payload.resume_text)
+    try:
+        citations, reason = await assess_with_limits(assess, assessment_id, requirements, payload.resume_text)
+    except (OSError, sqlite3.Error) as exc:
+        return storage_unavailable(assessment_id, exc)
     segments = split_segments(prepare_segments(payload.resume_text))
     findings = []
     for item in requirements:
@@ -64,16 +78,10 @@ async def assess_resume(payload: AssessmentRequest):
     try:
         await run_in_threadpool(save_assessment, result)
     except (OSError, sqlite3.Error) as exc:
-        logger.warning("Assessment storage unavailable: %s (%s)", assessment_id, type(exc).__name__)
-        observe("api", {"assessment_id": assessment_id, "status": "storage_unavailable"})
-        return JSONResponse(
-            status_code=503,
-            content={"code": "storage_unavailable", "message": "Retry when storage is back"},
-            headers={"Retry-After": "30"},
-        )
+        return storage_unavailable(assessment_id, exc)
     observe("api", {
         "assessment_id": assessment_id,
         "status": result["state"],
         "latency_ms": round((perf_counter() - started) * 1000, 2),
-    })
+    }, alert=reason if reason in {"model_timeout", "budget_limit"} else None)
     return result

@@ -18,20 +18,6 @@ jobs:
       MODEL_SHA256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
     steps:
       - uses: actions/checkout@v4
-      - name: Select application checkout
-        id: target
-        run: |
-          if [[ -d backend || -d ml ]]; then
-            echo "path=." >> "$GITHUB_OUTPUT"
-          else
-            echo "path=.eval-target" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Checkout integrated AZPU release for Quality-only branches
-        if: steps.target.outputs.path == '.eval-target'
-        uses: actions/checkout@v4
-        with:
-          ref: e712efe21b9b6cc32a41f98bdeaefe3167172817
-          path: .eval-target
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -44,8 +30,6 @@ jobs:
       - name: Validate golden dataset
         run: python docs/quality/golden-dataset/evaluate.py --check
       - name: Verify critical paths and defensive controls
-        env:
-          AZPU_TEST_TARGET: ${{ steps.target.outputs.path }}
         run: python -m unittest discover -s tests/lab4 -v
       - name: Restore verified model weights
         uses: actions/cache@v4
@@ -62,9 +46,7 @@ jobs:
             printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_FILE" | sha256sum --check
           fi
       - name: Run full dataset and enforce thresholds
-        env:
-          EVAL_TARGET: ${{ steps.target.outputs.path }}
-        run: python tests/evals/quality_gate.py --target "$EVAL_TARGET" --model "$MODEL_FILE" --out .quality-results
+        run: python tests/evals/quality_gate.py --target . --model "$MODEL_FILE" --out .quality-results
       - name: Save regression evidence
         if: always()
         uses: actions/upload-artifact@v4

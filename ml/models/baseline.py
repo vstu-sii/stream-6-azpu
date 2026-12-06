@@ -8,7 +8,7 @@ import time
 from collections import OrderedDict
 from functools import lru_cache
 
-from ml.models.evidence_policy import issue_for
+from ml.models.evidence_policy import issue_for, technology_key
 from ml.prompts_v2 import (
     LAB5_GUARD_MODES, LAB5_PROMPT_MODES, PROMPTS, QUOTE_TEMPLATE,
     TEMPLATE, TEMPLATE_2, choose_segments, split_segments,
@@ -86,7 +86,8 @@ def build_prompt(requirements, segments, method="quote"):
 
 def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None):
     parsed = json.loads(raw)
-    ids = {item["id"] for item in requirements}
+    policy_keys = {item["id"]: technology_key(item["id"], item.get("text", "")) for item in requirements}
+    ids = set(policy_keys)
     if not isinstance(parsed, dict) or set(parsed) != ids:
         raise ValueError("Invalid model envelope")
     if method != "quote":
@@ -101,7 +102,7 @@ def validate(raw, requirements, segments, method="quote", *, tool_timeouts=None)
                     tool_timeouts.append(key)
                 continue
             if row is not None:
-                if method in LAB5_GUARD_MODES and issue_for(key, row["quote"]) is not None:
+                if method in LAB5_GUARD_MODES and issue_for(policy_keys[key], row["quote"]) is not None:
                     continue
                 accepted[key] = row
         return accepted
