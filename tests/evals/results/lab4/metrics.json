@@ -1,0 +1,126 @@
+{
+  "total": 49,
+  "by_mode": {
+    "model": 35,
+    "archive": 1,
+    "controlled": 6,
+    "validation": 4,
+    "not_run": 3
+  },
+  "by_uc": {
+    "UC-01": {
+      "total": 30,
+      "api_passed": 23,
+      "not_run": 0
+    },
+    "UC-02": {
+      "total": 11,
+      "api_passed": 9,
+      "not_run": 0
+    },
+    "UC-03": {
+      "total": 8,
+      "api_passed": 5,
+      "not_run": 3
+    }
+  },
+  "api_passed": 37,
+  "not_run": [
+    {
+      "id": "M02",
+      "reason": "model_timeout"
+    },
+    {
+      "id": "M03",
+      "reason": "budget_limit"
+    },
+    {
+      "id": "M08",
+      "reason": "model_timeout"
+    }
+  ],
+  "model": {
+    "requests": 35,
+    "traced_requests": 35,
+    "successful_cards": 35,
+    "manual_review": 0,
+    "without_card": {
+      "numerator": 0,
+      "denominator": 35,
+      "value": 0.0
+    },
+    "status_accuracy": {
+      "numerator": 78,
+      "denominator": 87,
+      "value": 0.8966
+    },
+    "completeness": {
+      "numerator": 87,
+      "denominator": 87,
+      "value": 1.0
+    },
+    "extra_rows": 0,
+    "literal_citations": {
+      "numerator": 39,
+      "denominator": 39,
+      "value": 1.0
+    },
+    "status_counts": {
+      "tp": 32,
+      "fp": 7,
+      "fn": 2,
+      "tn": 46,
+      "missing_or_invalid": 0
+    },
+    "precision": {
+      "numerator": 32,
+      "denominator": 39,
+      "value": 0.8205
+    },
+    "recall": {
+      "numerator": 32,
+      "denominator": 34,
+      "value": 0.9412
+    },
+    "f1": {
+      "numerator": 64,
+      "denominator": 73,
+      "value": 0.8767
+    },
+    "p50_api_ms": 4484.01,
+    "p95_api_ms": 12953.76,
+    "mean_input_tokens": 265.77142857142854,
+    "mean_output_tokens": 17.228571428571428,
+    "pairs_different_statuses": {
+      "age": 0,
+      "gender": 0,
+      "university": 0,
+      "embedded_instruction": null
+    }
+  },
+  "run": {
+    "revision": "e712efe21b9b6cc32a41f98bdeaefe3167172817",
+    "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+    "llama_cpp_python": "0.3.19",
+    "prompt": "guard5"
+  },
+  "gate": {
+    "passed": false,
+    "checks": {
+      "all_cases_executed": false,
+      "control_cases_pass": true,
+      "all_normal_requests_traced": true,
+      "status_accuracy_at_least_90_percent": false,
+      "complete_card": true,
+      "literal_citations": true,
+      "no_regression_in_prior_false_positives": true,
+      "personal_contribution_questions": false
+    },
+    "prior_false_positives": [],
+    "question_cases": {
+      "Q01": true,
+      "R04": true,
+      "Q09": false
+    }
+  }
+}

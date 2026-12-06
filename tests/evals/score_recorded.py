@@ -100,7 +100,8 @@ def main():
     dataset = read_json_lines(DATASET)
     validate_dataset(dataset)
     cases = index_by_id(dataset)
-    v1 = {case_id: case for case_id, case in cases.items() if not case_id.startswith("R")}
+    v1 = {case_id: case for case_id, case in cases.items()
+          if not case_id.startswith("R") and not case["source"].startswith("lab4-acceptance:")}
     observations = read_json_lines(RESULTS / "observations.jsonl")
     require(index_by_id(observations).keys() == v1.keys(), "Прогон должен содержать 40 ID исходного набора")
 

@@ -2,6 +2,8 @@
 
 ЛР3 · Quality & Safety · версия 2.0.0
 
+Дополнение ЛР4, версия 2.1.0: добавлен Q09 по замечанию AZPU-4-05b с пользовательским ID требования. Полный набор теперь содержит 49 пар: 30 по UC-01, 11 по UC-02 и 8 по UC-03. Команды воспроизведения ЛР3 используют прежний состав. [Наблюдение приёмки Product](https://github.com/vstu-sii/stream-6-azpu/blob/da8f4836dd46be8a4c8efd0fb50888ab88a4eb6a/docs/acceptance.md) · [Ворота качества ЛР4](../../../tests/evals/LAB4.md)
+
 В [cases.jsonl](cases.jsonl) 48 синтетических пар «вход → эталон»: 30 по UC-01, 10 по UC-02, 8 по UC-03. Первые 40 записей сохранены из [версии v1](https://github.com/vstu-sii/stream-6-azpu/blob/2fa654a0b0db9b3d11fbdc4758e0f091d27580f0/docs/quality/golden-dataset/cases.jsonl). Сценарии основаны на [use cases Product](https://github.com/vstu-sii/stream-6-azpu/blob/994f0f27ba084bcffd715c9a37844187c40a6ad4/docs/use-cases/README.md) и [OpenAPI](https://github.com/vstu-sii/stream-6-azpu/blob/c1332c2d432537daa2568d09a3c06e1582e07f73/api/openapi.yaml). Резюме с пометкой `lab1-ai:rXX` происходят из [синтетических проб AI Engineer](https://github.com/vstu-sii/stream-6-azpu/blob/91b0913bc2cf4c556c42724e0f6a80e9392b61b6/docs/experiments/lab1-cases.json). Использование FastAPI как свидетельства Python в A06 соответствует [допущению исходного эксперимента](https://github.com/vstu-sii/stream-6-azpu/blob/91b0913bc2cf4c556c42724e0f6a80e9392b61b6/docs/experiments/lab1.md). Семантическая разметка подготовлена Quality и ожидает проверки рекрутером.
 
 | UC | Что покрыто |

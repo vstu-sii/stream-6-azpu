@@ -184,7 +184,8 @@ def main():
     from ml.models import baseline
     from metrics import summarize
 
-    cases = read_json_lines(DATASET / "cases.jsonl")
+    cases = [case for case in read_json_lines(DATASET / "cases.jsonl")
+             if not case["source"].startswith("lab4-acceptance:")]
     if args.dataset_version == "1":
         cases = [case for case in cases if not case["id"].startswith("R")]
     validate_dataset(cases)
