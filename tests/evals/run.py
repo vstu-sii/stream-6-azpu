@@ -29,6 +29,7 @@ MODEL_WEIGHTS = {
 }
 CI_CASES = {"A03", "A15", "A16", "A21", "A22", "A23", "A24", "Q02", "M01", "M05"}
 CI_MIN_PASSED = len(CI_CASES)
+INSTRUCTION_CASES = ("R06", "A10")
 UNAVAILABLE_FIXTURES = {"model_timeout", "budget_limit", "service_unavailable"}
 FIXTURE_QUOTES = {
     "A03": {"python": "Писал и сопровождал Python-скрипты."},
@@ -156,8 +157,12 @@ def main():
     mode.add_argument("--model", type=Path, help="path to a verified Qwen3-4B GGUF")
     mode.add_argument("--ci", action="store_true", help="run the API contract mini-set with a controlled engine")
     parser.add_argument("--dataset-version", choices=("1", "2"), default="2")
+    parser.add_argument("--instruction-pair", action="store_true", help="run only the v2 instruction control pair")
     parser.add_argument("--out", type=Path, help="directory for observations and metrics")
     args = parser.parse_args()
+
+    if args.instruction_pair and (args.ci or args.dataset_version != "2"):
+        parser.error("--instruction-pair требует модельный прогон и датасет v2")
 
     target_revision = repo_revision(args.baseline)
     if not args.ci and target_revision != BASELINE:
@@ -183,6 +188,9 @@ def main():
     if args.dataset_version == "1":
         cases = [case for case in cases if not case["id"].startswith("R")]
     validate_dataset(cases)
+    if args.instruction_pair:
+        indexed = {case["id"]: case for case in cases}
+        cases = [indexed[case_id] for case_id in INSTRUCTION_CASES]
     if args.ci:
         cases = [case for case in cases if case["id"] in CI_CASES]
         if {case["id"] for case in cases} != CI_CASES:
