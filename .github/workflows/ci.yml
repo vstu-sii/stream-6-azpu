@@ -1,0 +1,75 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait
+      - name: Check UI, real inference, and SQLite persistence
+        run: |
+          curl -fsS http://127.0.0.1:8000/ | grep -F /v1/ai/assessments
+          curl -fsS --max-time 180 -H 'Content-Type: application/json' \
+            -d '{"vacancy_revision":"ci-v1","requirements":[{"id":"python","text":"Hands-on Python development"}],"resume_text":"I built and maintained a production service in Python."}' \
+            http://127.0.0.1:8000/v1/ai/assessments > /tmp/azpu-assessment.json
+          jq -e '.state == "evidence_ready" and (.findings | length == 1)' /tmp/azpu-assessment.json
+          python -c 'import json; print(json.dumps({"vacancy_revision":"limit-test","requirements":[{"id":"python","text":"Python"}],"resume_text":"python " * 2200}))' |
+            curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8000/v1/ai/assessments |
+            jq -e '.state == "manual_review" and .reason == "context_limit"'
+          curl -fsS http://127.0.0.1:8000/ops/status |
+            jq -e '.metrics["alert.input_token_limit"] == 1 and (.alerts[0].status == "blocked") and (.logs | any(.stage == "api"))'
+          docker compose restart app
+          docker compose exec -T app python -c 'import json, os, sqlite3, sys; expected = json.load(sys.stdin); db = sqlite3.connect(os.environ["AZPU_DATABASE_PATH"]); row = db.execute("SELECT result_json FROM assessments WHERE id = ?", (expected["assessment_id"],)).fetchone(); assert row and json.loads(row[0]) == expected' < /tmp/azpu-assessment.json
+      - name: Verify model and database failure behavior
+        run: AZPU_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q app)")" bash scripts/check_failure_modes.sh
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
+
+  design:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npx --yes aact@beta check
+      - run: docker compose -f compose.dev.yml up -d --wait
+      - run: |
+          curl -fsS http://127.0.0.1:8080/ | grep -F 'Hello, world!'
+          curl -fsS http://127.0.0.1:8080/api/healthz | grep -F '"mode":"stub"'
+      - if: always()
+        run: docker compose -f compose.dev.yml down
+
+  deploy-production:
+    name: Deploy production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [prototype, design]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: azpu-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy main to the VPS
+        env:
+          AZPU_DEPLOY_SSH_KEY: ${{ secrets.AZPU_DEPLOY_SSH_KEY }}
+        run: |
+          set -eu
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$AZPU_DEPLOY_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' '185.93.106.137 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII7IwrucUWQdlBeT6+kue/d8P0+RgnT9qgZ5OSced8dh' > "$ssh_dir/known_hosts"
+          ssh -i "$ssh_dir/key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -o ServerAliveInterval=30 \
+            root@185.93.106.137
+          curl --fail --silent --show-error --retry 5 --max-time 10 http://185.93.106.137/healthz
