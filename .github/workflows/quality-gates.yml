@@ -2,9 +2,6 @@ name: Lab 4 quality gates
 
 on:
   pull_request:
-  push:
-    branches:
-      - lab4-quality-safety-infrastructure
 
 permissions:
   contents: read
@@ -23,10 +20,14 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: tests/evals/requirements.txt
-      - name: Install API and local inference dependencies
+      - name: Install API dependencies
+        run: python -m pip install -r tests/evals/requirements.txt
+      - name: Build the inference backend for this CPU
         env:
-          CMAKE_BUILD_PARALLEL_LEVEL: "2"
-        run: python -m pip install -r tests/evals/requirements.txt llama-cpp-python==0.3.37
+          CMAKE_ARGS: "-DGGML_NATIVE=ON"
+          CMAKE_BUILD_PARALLEL_LEVEL: "4"
+        # A native wheel is specific to the runner that built it.
+        run: python -m pip install --no-cache-dir --no-binary=llama-cpp-python llama-cpp-python==0.3.37
       - name: Validate golden dataset
         run: python docs/quality/golden-dataset/evaluate.py --check
       - name: Verify critical paths and defensive controls
@@ -46,11 +47,11 @@ jobs:
             printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_FILE" | sha256sum --check
           fi
       - name: Run full dataset and enforce thresholds
-        run: python tests/evals/quality_gate.py --target . --model "$MODEL_FILE" --out .quality-results
+        run: python tests/evals/quality_gate.py --target . --model "$MODEL_FILE" --out quality-results
       - name: Save regression evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lab4-quality-regression
-          path: .quality-results/
+          path: quality-results/
           if-no-files-found: ignore
