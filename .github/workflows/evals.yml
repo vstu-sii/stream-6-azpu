@@ -1,0 +1,42 @@
+name: Quality evals
+
+on:
+  pull_request:
+  push:
+    branches:
+      - lab3-quality-safety-prototype
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the application under test
+        id: target
+        run: |
+          if [[ -d backend || -d ml ]]; then
+            echo "path=." >> "$GITHUB_OUTPUT"
+          else
+            echo "path=.eval-baseline" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Checkout the Delivery prototype for Quality-only branches
+        if: steps.target.outputs.path == '.eval-baseline'
+        uses: actions/checkout@v4
+        with:
+          ref: 4aaa2005de0ba7c0ad160c8cfaff834bd9fd2d0c
+          path: .eval-baseline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API dependencies
+        run: python -m pip install -r tests/evals/requirements.txt
+      - name: Validate the golden dataset
+        run: python docs/quality/golden-dataset/evaluate.py --check
+      - name: Require 10 of 10 contract evals
+        env:
+          EVAL_TARGET: ${{ steps.target.outputs.path }}
+        run: python tests/evals/run.py --baseline "$EVAL_TARGET" --ci
