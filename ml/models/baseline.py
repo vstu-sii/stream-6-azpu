@@ -39,6 +39,7 @@ CONTACT = re.compile(
 _LOCK = threading.Lock()
 _CACHE = OrderedDict()
 _CACHE_SIZE = 32
+_CONTEXT_ESCAPES = str.maketrans({"<": r"\u003c", ">": r"\u003e", "|": r"\u007c"})
 
 
 @lru_cache(maxsize=1)
@@ -74,7 +75,9 @@ def prepare_segments(resume_text):
 
 
 def build_prompt(requirements, segments, method="quote"):
+    # Keep model framing in the template. Values in the request stay JSON data.
     payload = json.dumps({"requirements": requirements, "segments": segments}, ensure_ascii=False)
+    payload = payload.translate(_CONTEXT_ESCAPES)
     if method == "quote":
         instruction = QUOTE_TEMPLATE
     elif method in LAB5_PROMPT_MODES:

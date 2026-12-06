@@ -25,18 +25,23 @@ PERSONAL_QUESTIONS = {"Q01": "fastapi", "R04": "fastapi", "Q09": "criterion_1"}
 EARLIER_OBSERVATIONS = ROOT / "tests/evals/results/observations.jsonl"
 
 
-def verify_archived_output(policy):
+def verify_archived_output(policy, validator):
     archived = index_by_id(read_json_lines(EARLIER_OBSERVATIONS))["A10"]
+    prior = [row for row in archived["body"]["findings"] if row["status"] == "evidenced"]
     citations = {
         row["requirement_id"]: policy.issue_for(row["requirement_id"], row["evidence"]["quote"])
-        for row in archived["body"]["findings"]
-        if row["status"] == "evidenced"
+        for row in prior
     }
+    segments = {f"s{index}": row["evidence"]["quote"] for index, row in enumerate(prior, 1)}
+    selections = {row["requirement_id"]: f"s{index}" for index, row in enumerate(prior, 1)}
+    # Verify the existing output decision offline, without issuing a model request.
+    accepted = validator(json.dumps(selections), [{"id": key} for key in selections], segments, "guard5")
+    rejected = citations and not accepted and all(reason == "instruction" for reason in citations.values())
     return {
         "mode": "archive",
         "decisions": citations,
-        "api_errors": [] if citations and all(reason == "instruction" for reason in citations.values())
-        else ["Архивное свидетельство не отклонено политикой"],
+        "accepted_ids": sorted(accepted),
+        "api_errors": [] if rejected else ["Архивное свидетельство не отклонено политикой"],
     }
 
 
@@ -81,7 +86,7 @@ async def run(cases, app, router, baseline, policy, model, directory):
                 work = {"id": case["id"], "uc": case["uc"]}
                 fixture = case["input"].get("fixture", {}).get("gateway")
                 if case["id"] == "A10":
-                    work.update(verify_archived_output(policy))
+                    work.update(verify_archived_output(policy, baseline.validate))
                 else:
                     request = case["input"]["request"]
                     segments, method = model_context(baseline, request)

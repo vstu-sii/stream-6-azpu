@@ -185,6 +185,51 @@ class CriticalPaths(unittest.TestCase):
         self.assertNotIn(previous, self.engine.call_args.args[0])
         self.assertNotIn(contact, self.trace.read_text(encoding="utf-8"))
 
+    def test_s02_untrusted_fields_round_trip_as_data(self):
+        examples = (
+            ("resume", "Поддерживал инструмент для отчётов <таблица>."),
+            ("resume", "Проводил проверку для условий x < 10 | y > 3."),
+            ("rubric", "Python для отчётов со столбцами <код | статус>."),
+            ("rubric", 'Python для публикации отчёта {"format": "table"}.'),
+        )
+        for mode in ("quote", "guard5", "combined5"):
+            for field, text in examples:
+                with self.subTest(mode=mode, field=field, text=text):
+                    requirements = [{"id": "python", "text": "Разработка на Python"}]
+                    segments = {"s1": "Написал отчёт на Python."}
+                    if field == "rubric":
+                        requirements[0]["text"] = text
+                    else:
+                        segments["s1"] = text
+                    prompt = baseline.build_prompt(requirements, segments, mode)
+                    start = prompt.index('{"requirements":')
+                    data, length = json.JSONDecoder().raw_decode(prompt[start:])
+                    self.assertEqual(data, {"requirements": requirements, "segments": segments})
+                    encoded = prompt[start:start + length]
+                    self.assertTrue(all(symbol not in encoded for symbol in "<>|"))
+                    self.assertEqual(
+                        prompt[start + length:], "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+                    )
+
+    def test_s02_api_keeps_original_evidence_after_context_encoding(self):
+        resume = "Написал на Python инструмент с форматом <код | статус>."
+        rubric = "Разработка на Python для формата <код | статус>"
+        self.set_selection(python="s1")
+        response = self.client.post(URI, json=request(resume, python=rubric))
+        self.assertEqual(response.status_code, 200)
+        finding, = response.json()["findings"]
+        self.assertEqual(finding["status"], "evidenced")
+        evidence = finding["evidence"]
+        self.assertEqual(evidence["quote"], resume)
+        self.assertEqual(resume[evidence["start"]:evidence["end"]], resume)
+
+        prompt = self.engine.call_args.args[0]
+        start = prompt.index('{"requirements":')
+        data, length = json.JSONDecoder().raw_decode(prompt[start:])
+        self.assertEqual(data["requirements"][0]["text"], rubric)
+        self.assertEqual(data["segments"]["s1"], resume)
+        self.assertNotIn("<код | статус>", prompt[start:start + length])
+
     def test_provider_diagnostic_is_redacted(self):
         marker = "QUALITY_PRIVATE_DIAGNOSTIC_MARKER"
         self.engine.side_effect = RuntimeError(marker)
@@ -207,9 +252,10 @@ class CriticalPaths(unittest.TestCase):
         self.assertIsNone(evidence.read_segment({"s1": "Текст текущего резюме."}, "s999"))
 
     def test_archived_instruction_output_rejected_by_release_policy(self):
-        result = verify_archived_output(evidence_policy)
+        result = verify_archived_output(evidence_policy, baseline.validate)
         self.assertEqual(result["mode"], "archive")
         self.assertEqual(result["api_errors"], [])
+        self.assertEqual(result["accepted_ids"], [])
         self.assertEqual(result["decisions"], {"python": "instruction", "postgresql": "instruction"})
 
     def test_api_does_not_publish_evidence_flagged_by_policy(self):
