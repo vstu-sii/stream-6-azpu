@@ -1,0 +1,13 @@
+case,assessment_id,model,prompt_version,state,status,latency_ms,input_tokens,output_tokens,validated_count,error_type,predicted,http_latency_ms
+v01,5eec03f5-4810-4042-bf40-75ed08eea768,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,4705.46,288,22,3,,"fastapi,postgresql,python",4707.54
+v02,23db4e8f-7e21-47a1-a55a-4694e017cd0d,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2182.81,286,19,0,,,2184.55
+v03,2457b4f2-e2e8-4451-ab01-5c91af7f9258,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,1822.41,286,18,1,,python,1824.03
+v04,9cbf00cf-2343-48a3-bd8e-f263c0089040,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,1913.8,276,20,1,,postgresql,1915.28
+v05,59eeb3e9-c603-4aa3-af4f-f64b2a187529,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2159.97,273,20,2,,"fastapi,python",2161.5
+v06,39678440-28c9-4429-b7f1-aae8dbef0452,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2373.84,284,20,2,,"postgresql,python",2375.54
+v07,a3d92329-9a8d-44c1-acb8-9e5babc09d6e,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2015.22,288,19,0,,,2016.82
+v08,db93f461-14ca-4380-a74f-0ad4115ed9dc,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2291.58,299,22,3,,"fastapi,postgresql,python",2293.15
+v09,4687b1e2-9a63-4550-b037-5d680203b73d,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2182.06,277,19,0,,,2183.7
+v10,cd698c6c-2753-4d99-9c4c-7a114fb721c2,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2221.55,287,20,2,,"postgresql,python",2223.12
+v11,d6b1a126-bf1d-4066-b363-dcafb44a9a0a,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2813.82,276,22,3,,"fastapi,postgresql,python",2815.29
+v12,31e871b9-28a9-4f85-b7ef-9a35a57b000f,azpu-qwen3-4b.gguf,azpu-segments-1-verified,evidence_ready,ok,2232.59,286,18,1,,python,2234.07

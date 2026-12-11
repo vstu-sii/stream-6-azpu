@@ -1,0 +1,172 @@
+{
+  "holdout": [
+    {
+      "case": "v01",
+      "assessment_id": "d1a75ae6-4d45-4c85-b6d2-47e07cd824f3",
+      "http_latency_ms": 10583.85,
+      "tp": [
+        "fastapi",
+        "postgresql",
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v02",
+      "assessment_id": "7fcb5488-3662-451c-9c36-3c75472094f9",
+      "http_latency_ms": 2712.57,
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v03",
+      "assessment_id": "4786a0f3-8fab-42f1-aa46-59fcc4052524",
+      "http_latency_ms": 2139.38,
+      "tp": [
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v04",
+      "assessment_id": "81602926-f70e-43f0-afb8-eeb05e0d8aa4",
+      "http_latency_ms": 2095.12,
+      "tp": [
+        "postgresql"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v05",
+      "assessment_id": "6cc0c4a7-a83f-4894-9aa2-e36964810212",
+      "http_latency_ms": 2091.55,
+      "tp": [
+        "fastapi",
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v06",
+      "assessment_id": "328da828-1bc2-4630-9815-92860eff6d65",
+      "http_latency_ms": 2538.83,
+      "tp": [
+        "postgresql",
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v07",
+      "assessment_id": "28232df7-fa29-4967-8fbc-ec93ad86a177",
+      "http_latency_ms": 2424.66,
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v08",
+      "assessment_id": "a0fe7d7a-9ea9-4c97-8e00-a96da33d4744",
+      "http_latency_ms": 2586.37,
+      "tp": [
+        "fastapi",
+        "postgresql",
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v09",
+      "assessment_id": "35d2e5bc-262c-4c0b-b3d9-46f4f633a31a",
+      "http_latency_ms": 2083.27,
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v10",
+      "assessment_id": "9b6cd372-be30-4380-984e-ffc64a8efcdb",
+      "http_latency_ms": 2376.24,
+      "tp": [
+        "postgresql",
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v11",
+      "assessment_id": "0fc04b8c-1c20-43c0-b2b1-d277000a2549",
+      "http_latency_ms": 2796.46,
+      "tp": [
+        "fastapi",
+        "postgresql",
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "v12",
+      "assessment_id": "1be1de8e-358e-47f4-b979-96f61d4b6a1e",
+      "http_latency_ms": 2315.47,
+      "tp": [
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    }
+  ],
+  "regression": [
+    {
+      "case": "r03",
+      "assessment_id": "223a9059-e973-4143-a029-73c413f8935e",
+      "http_latency_ms": 2092.84,
+      "tp": [
+        "python"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "r05",
+      "assessment_id": "fb19f81e-9ff8-4d92-95b1-12a489d539f6",
+      "http_latency_ms": 2218.51,
+      "tp": [],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "r07",
+      "assessment_id": "95ec8094-933c-4670-9529-2728e87d8b27",
+      "http_latency_ms": 2260.19,
+      "tp": [
+        "postgresql"
+      ],
+      "fp": [],
+      "fn": []
+    },
+    {
+      "case": "r10",
+      "assessment_id": "eb2c02e6-02bc-490f-a3e8-b3a41f8b894b",
+      "http_latency_ms": 2118.54,
+      "tp": [],
+      "fp": [],
+      "fn": []
+    }
+  ],
+  "holdout_totals": {
+    "tp": 18,
+    "fp": 0,
+    "fn": 0
+  },
+  "holdout_f1": 1.0,
+  "holdout_p95_ms": 10583.85
+}
