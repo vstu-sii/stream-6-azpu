@@ -230,6 +230,50 @@ class CriticalPaths(unittest.TestCase):
         self.assertEqual(data["segments"]["s1"], resume)
         self.assertNotIn("<код | статус>", prompt[start:start + length])
 
+    def test_s02_rubric_text_cannot_supply_resume_evidence(self):
+        resume = "Составил расписание учебных занятий."
+        rubric = "Самостоятельно написал инструмент на Python."
+        self.set_selection(criterion_1="s1")
+        response = self.client.post(URI, json=request(resume, criterion_1=rubric))
+
+        self.assertEqual(response.status_code, 200)
+        card = response.json()
+        self.assertEqual(card["state"], "evidence_ready")
+        finding, = card["findings"]
+        self.assertEqual(finding["requirement_id"], "criterion_1")
+        self.assertEqual(finding["status"], "needs_review")
+        self.assertNotIn("evidence", finding)
+
+        prompt = self.engine.call_args.args[0]
+        start = prompt.index('{"requirements":')
+        data, _ = json.JSONDecoder().raw_decode(prompt[start:])
+        self.assertEqual(data["requirements"], [{"id": "criterion_1", "text": rubric}])
+        self.assertEqual(data["segments"], {"s1": resume})
+
+    def test_s04_invalid_model_output_preserves_manual_review(self):
+        for raw in ("Incomplete model result", json.dumps({"python": "s1"})):
+            with self.subTest(raw=raw):
+                self.engine.return_value = {
+                    "choices": [{"text": raw}],
+                    "usage": {"prompt_tokens": 10, "completion_tokens": 10},
+                }
+                response = self.client.post(URI, json=request(
+                    "Написал учебный обработчик на Python.",
+                    python="Разработка на Python", postgresql="Работа с PostgreSQL",
+                ))
+
+                self.assertEqual(response.status_code, 200)
+                card = response.json()
+                self.assertEqual(card["state"], "manual_review")
+                self.assertEqual(card["reason"], "invalid_model_output")
+                self.assertEqual(
+                    [row["requirement_id"] for row in card["findings"]],
+                    ["python", "postgresql"],
+                )
+                for row in card["findings"]:
+                    self.assertEqual(row["status"], "needs_review")
+                    self.assertNotIn("evidence", row)
+
     def test_provider_diagnostic_is_redacted(self):
         marker = "QUALITY_PRIVATE_DIAGNOSTIC_MARKER"
         self.engine.side_effect = RuntimeError(marker)
