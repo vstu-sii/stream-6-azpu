@@ -148,24 +148,33 @@ def assess(assessment_id, requirements, resume_text):
             if cache_enabled and cache_key in _CACHE:
                 citations = _CACHE[cache_key]
                 _CACHE.move_to_end(cache_key)
-                record({**event, "status": "cache_hit", "input_tokens": 0, "output_tokens": 0,
-                        "latency_ms": round((time.perf_counter() - started) * 1000, 2),
-                        "validated_count": len(citations)}, prompt=prompt, response="")
+                event.update(status="cache_hit", input_tokens=0, output_tokens=0,
+                             latency_ms=round((time.perf_counter() - started) * 1000, 2),
+                             validated_count=len(citations))
+                observe("model", event)
+                record(event, prompt=prompt, response="")
                 return citations, None
             alert = None
+            reply_received = False
             try:
                 engine = _engine(path)
-                grammar = _grammar(tuple(item["id"] for item in requirements), method)
-                event["input_tokens"] = len(engine.tokenize(prompt.encode(), special=True))
+                tokens = engine.tokenize(prompt.encode("utf-8"), special=True)
+                event["input_tokens"] = len(tokens)
                 if event["input_tokens"] > MAX_INPUT:
                     reason = "context_limit"
                     event["status"] = "blocked"
                     alert = "input_token_limit"
                 else:
-                    reply = engine(prompt, max_tokens=MAX_OUTPUT, temperature=0.0, grammar=grammar)
-                    raw = reply["choices"][0]["text"]
-                    event["input_tokens"] = reply["usage"]["prompt_tokens"]
-                    event["output_tokens"] = reply["usage"]["completion_tokens"]
+                    grammar = _grammar(tuple(item["id"] for item in requirements), method)
+                    reply = engine(tokens, max_tokens=MAX_OUTPUT, temperature=0.0, grammar=grammar)
+                    reply_received = True
+                    try:
+                        raw = reply["choices"][0]["text"]
+                        event["output_tokens"] = reply["usage"]["completion_tokens"]
+                        if not isinstance(raw, str) or not isinstance(event["output_tokens"], int):
+                            raise TypeError("Unexpected response types")
+                    except (KeyError, IndexError, TypeError) as exc:
+                        raise ValueError("Invalid inference response") from exc
                     if event["output_tokens"] >= MAX_OUTPUT:
                         alert = "output_token_limit"
                     tool_timeouts = []
@@ -179,7 +188,7 @@ def assess(assessment_id, requirements, resume_text):
                         if len(_CACHE) > _CACHE_SIZE:
                             _CACHE.popitem(last=False)
             except (OSError, RuntimeError, ValueError, ImportError) as exc:
-                reason = "invalid_model_output" if raw else "model_unavailable"
+                reason = "invalid_model_output" if reply_received else "model_unavailable"
                 event["error_type"] = type(exc).__name__
             finally:
                 event["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)

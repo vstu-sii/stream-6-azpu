@@ -1,0 +1,429 @@
+{
+  "environment": "x86_64 AMD EPYC 9V74, 4 inference threads, Python 3.12.16, llama-cpp-python 0.3.37, FastAPI 0.141.1, Uvicorn 0.52.1",
+  "model": "Qwen3-4B GGUF",
+  "model_sha256": "3e4cb14174460404e7a233e531675303b2fbf7749c02f91864fe311ab6344e4f",
+  "mode": "guard5",
+  "synthetic_cache": false,
+  "baseline": {
+    "ref": "c1ede9f",
+    "source_tree": "483cdeff75588c2d8bdf2baa8bfc0fab5a81ba6d",
+    "first_http_ms": 12914.67,
+    "warm_p95_http_ms": 2851.44,
+    "warm_median_http_ms": 2468.64,
+    "average_input_tokens": 283.83,
+    "average_output_tokens": 19.92,
+    "holdout": [
+      {
+        "case": "v01",
+        "assessment_id": "d0e57788-3dd3-451b-974f-01b84d4ce013",
+        "http_latency_ms": 12914.67,
+        "tp": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 288,
+        "output_tokens": 22
+      },
+      {
+        "case": "v02",
+        "assessment_id": "5fa3a026-9cef-4a96-b8f1-6550a0ce434e",
+        "http_latency_ms": 2776.23,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 286,
+        "output_tokens": 19
+      },
+      {
+        "case": "v03",
+        "assessment_id": "e48ccf34-b595-4088-965d-5189a0bb2f40",
+        "http_latency_ms": 2320.32,
+        "tp": [
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 286,
+        "output_tokens": 18
+      },
+      {
+        "case": "v04",
+        "assessment_id": "1173cd0c-4a3b-41b8-ae18-295a445fbff0",
+        "http_latency_ms": 2183.15,
+        "tp": [
+          "postgresql"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 276,
+        "output_tokens": 20
+      },
+      {
+        "case": "v05",
+        "assessment_id": "0411c80c-7f3c-44df-8eb1-5b3e649752e4",
+        "http_latency_ms": 2468.64,
+        "tp": [
+          "fastapi",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 273,
+        "output_tokens": 20
+      },
+      {
+        "case": "v06",
+        "assessment_id": "21a65b80-008a-4cee-8630-6ce959aa98bf",
+        "http_latency_ms": 2802.65,
+        "tp": [
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 284,
+        "output_tokens": 20
+      },
+      {
+        "case": "v07",
+        "assessment_id": "c8357fdb-2ce7-4d3e-9501-36f6540a538d",
+        "http_latency_ms": 2415.67,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 288,
+        "output_tokens": 19
+      },
+      {
+        "case": "v08",
+        "assessment_id": "8b955be6-34e3-47d0-84d3-1f25b384dd71",
+        "http_latency_ms": 2851.44,
+        "tp": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 299,
+        "output_tokens": 22
+      },
+      {
+        "case": "v09",
+        "assessment_id": "f4c37834-b90a-418d-be3f-fd1b8af94fa5",
+        "http_latency_ms": 2769.07,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 277,
+        "output_tokens": 19
+      },
+      {
+        "case": "v10",
+        "assessment_id": "75badaa2-bf6f-4a4e-a7db-f561d1ba2878",
+        "http_latency_ms": 2490.06,
+        "tp": [
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 287,
+        "output_tokens": 20
+      },
+      {
+        "case": "v11",
+        "assessment_id": "d2bdbf95-5c9c-466c-845b-f124cd2cb5e6",
+        "http_latency_ms": 2422.82,
+        "tp": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 276,
+        "output_tokens": 22
+      },
+      {
+        "case": "v12",
+        "assessment_id": "a1fad233-ae55-41ed-8149-da9025a171c8",
+        "http_latency_ms": 2257.3,
+        "tp": [
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 286,
+        "output_tokens": 18
+      }
+    ],
+    "regression": [
+      {
+        "case": "r03",
+        "assessment_id": "b7c59dad-20a0-49ba-8521-588208ee5c84",
+        "http_latency_ms": 2236.16,
+        "tp": [
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 280,
+        "output_tokens": 18
+      },
+      {
+        "case": "r05",
+        "assessment_id": "919e9f55-cf10-4028-9928-427993e26d9a",
+        "http_latency_ms": 2077.15,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 280,
+        "output_tokens": 19
+      },
+      {
+        "case": "r07",
+        "assessment_id": "851d8755-f188-4e70-85c5-a2b8d4548a2f",
+        "http_latency_ms": 2192.76,
+        "tp": [
+          "postgresql"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 277,
+        "output_tokens": 20
+      },
+      {
+        "case": "r10",
+        "assessment_id": "a7b8c31d-057b-4e94-8e4c-8762a0be8eca",
+        "http_latency_ms": 2099.75,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 283,
+        "output_tokens": 19
+      }
+    ],
+    "holdout_totals": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0
+    },
+    "holdout_f1": 1.0,
+    "holdout_p95_ms": 12914.67
+  },
+  "candidate": {
+    "ref": "v0.6.0-ai-lab",
+    "source_tree": "c46082be6e32bae1fd99918c7d9aa00634f4d093",
+    "first_http_ms": 10394.18,
+    "warm_p95_http_ms": 3114.85,
+    "warm_median_http_ms": 2171.02,
+    "average_input_tokens": 283.83,
+    "average_output_tokens": 19.92,
+    "holdout": [
+      {
+        "case": "v01",
+        "assessment_id": "cc8a22fa-5a53-4bea-9028-64c2715955e2",
+        "http_latency_ms": 10394.18,
+        "tp": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 288,
+        "output_tokens": 22
+      },
+      {
+        "case": "v02",
+        "assessment_id": "4eea132f-1a4d-4e3c-8087-e8d81588a59c",
+        "http_latency_ms": 2157.46,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 286,
+        "output_tokens": 19
+      },
+      {
+        "case": "v03",
+        "assessment_id": "61a8465b-2f17-4c6f-91a9-0f7cff63ef1a",
+        "http_latency_ms": 2011.46,
+        "tp": [
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 286,
+        "output_tokens": 18
+      },
+      {
+        "case": "v04",
+        "assessment_id": "1e972785-739f-4a97-9324-aa9b07426d2d",
+        "http_latency_ms": 2064.75,
+        "tp": [
+          "postgresql"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 276,
+        "output_tokens": 20
+      },
+      {
+        "case": "v05",
+        "assessment_id": "e507c47e-b85a-475c-a3ae-300e8d6c9d69",
+        "http_latency_ms": 2171.02,
+        "tp": [
+          "fastapi",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 273,
+        "output_tokens": 20
+      },
+      {
+        "case": "v06",
+        "assessment_id": "2af93310-4631-498a-9b53-1ca90349000d",
+        "http_latency_ms": 2233.14,
+        "tp": [
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 284,
+        "output_tokens": 20
+      },
+      {
+        "case": "v07",
+        "assessment_id": "ad401edc-2a3e-4991-8b71-bdd683ead513",
+        "http_latency_ms": 2308.26,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 288,
+        "output_tokens": 19
+      },
+      {
+        "case": "v08",
+        "assessment_id": "6bc22ac4-e37b-4007-a38d-5e4051c93634",
+        "http_latency_ms": 3114.85,
+        "tp": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 299,
+        "output_tokens": 22
+      },
+      {
+        "case": "v09",
+        "assessment_id": "36fd4c05-a778-4765-9c08-3cb20cd51799",
+        "http_latency_ms": 2077.68,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 277,
+        "output_tokens": 19
+      },
+      {
+        "case": "v10",
+        "assessment_id": "b83a77db-60fb-4812-9f65-a78bbf82f04c",
+        "http_latency_ms": 2264.52,
+        "tp": [
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 287,
+        "output_tokens": 20
+      },
+      {
+        "case": "v11",
+        "assessment_id": "7a1127d1-a26a-40f9-bc22-ec39015e51c3",
+        "http_latency_ms": 2538.49,
+        "tp": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 276,
+        "output_tokens": 22
+      },
+      {
+        "case": "v12",
+        "assessment_id": "80f858ce-8e28-4905-9967-5fa275f18499",
+        "http_latency_ms": 2056.22,
+        "tp": [
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 286,
+        "output_tokens": 18
+      }
+    ],
+    "regression": [
+      {
+        "case": "r03",
+        "assessment_id": "35c378d2-602d-43fb-b404-46cc44def1ec",
+        "http_latency_ms": 1962.31,
+        "tp": [
+          "python"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 280,
+        "output_tokens": 18
+      },
+      {
+        "case": "r05",
+        "assessment_id": "38e8d04e-fb9e-4c5e-9bba-bcc6eb157ae7",
+        "http_latency_ms": 2075.08,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 280,
+        "output_tokens": 19
+      },
+      {
+        "case": "r07",
+        "assessment_id": "55900f3b-56ff-4638-9557-d20fb0b2381f",
+        "http_latency_ms": 2337.96,
+        "tp": [
+          "postgresql"
+        ],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 277,
+        "output_tokens": 20
+      },
+      {
+        "case": "r10",
+        "assessment_id": "7e9371df-dd5b-4164-90b6-0ca37f67d911",
+        "http_latency_ms": 2433.31,
+        "tp": [],
+        "fp": [],
+        "fn": [],
+        "input_tokens": 283,
+        "output_tokens": 19
+      }
+    ],
+    "holdout_totals": {
+      "tp": 18,
+      "fp": 0,
+      "fn": 0
+    },
+    "holdout_f1": 1.0,
+    "holdout_p95_ms": 10394.18
+  }
+}

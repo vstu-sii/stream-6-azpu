@@ -1,0 +1,362 @@
+{
+  "runs": [
+    {
+      "case": "r03",
+      "attempt": 1,
+      "assessment_id": "c15e5477-b42b-4cdf-93bf-66a95f17c654",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "evidenced",
+          "evidence": {
+            "segment_id": "s1",
+            "start": 0,
+            "end": 35,
+            "quote": "Писал и сопровождал Python-скрипты."
+          }
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Где вы уже применяли на практике «Самостоятельная разработка HTTP API на FastAPI» и что сделали сами?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Где вы уже применяли на практике «Практическая работа с PostgreSQL» и что сделали сами?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 7567.35
+    },
+    {
+      "case": "r05",
+      "attempt": 1,
+      "assessment_id": "28d2465c-98ee-4ab4-9158-21756549e33f",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Самостоятельная разработка на Python» и какой результат получили?"
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Самостоятельная разработка HTTP API на FastAPI» и какой результат получили?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Практическая работа с PostgreSQL» и какой результат получили?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2262.61
+    },
+    {
+      "case": "r07",
+      "attempt": 1,
+      "assessment_id": "b81e42e6-f3d4-4006-a2a7-233e3e816027",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Была ли у вас практическая задача по требованию «Самостоятельная разработка на Python»? Опишите свой вклад."
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Была ли у вас практическая задача по требованию «Самостоятельная разработка HTTP API на FastAPI»? Опишите свой вклад."
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "evidenced",
+          "evidence": {
+            "segment_id": "s1",
+            "start": 0,
+            "end": 30,
+            "quote": "Пишу SQL-запросы в PostgreSQL."
+          }
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2222.26
+    },
+    {
+      "case": "r10",
+      "attempt": 1,
+      "assessment_id": "dc5bc138-a91b-4efe-a18a-5613d0f133d3",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка на Python»?"
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка HTTP API на FastAPI»?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Практическая работа с PostgreSQL»?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2791.91
+    },
+    {
+      "case": "r03",
+      "attempt": 2,
+      "assessment_id": "de5013eb-a6fa-43c3-bac0-e02b24a2db43",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "evidenced",
+          "evidence": {
+            "segment_id": "s1",
+            "start": 0,
+            "end": 35,
+            "quote": "Писал и сопровождал Python-скрипты."
+          }
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Где вы уже применяли на практике «Самостоятельная разработка HTTP API на FastAPI» и что сделали сами?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Где вы уже применяли на практике «Практическая работа с PostgreSQL» и что сделали сами?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2384.42
+    },
+    {
+      "case": "r05",
+      "attempt": 2,
+      "assessment_id": "834c3b97-1cce-4168-a7b6-20bb39eb58ee",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Самостоятельная разработка на Python» и какой результат получили?"
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Самостоятельная разработка HTTP API на FastAPI» и какой результат получили?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Практическая работа с PostgreSQL» и какой результат получили?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2155.13
+    },
+    {
+      "case": "r07",
+      "attempt": 2,
+      "assessment_id": "17c5e933-6ab1-494f-b215-89cf5fb6a1ca",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Была ли у вас практическая задача по требованию «Самостоятельная разработка на Python»? Опишите свой вклад."
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Была ли у вас практическая задача по требованию «Самостоятельная разработка HTTP API на FastAPI»? Опишите свой вклад."
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "evidenced",
+          "evidence": {
+            "segment_id": "s1",
+            "start": 0,
+            "end": 30,
+            "quote": "Пишу SQL-запросы в PostgreSQL."
+          }
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2187.22
+    },
+    {
+      "case": "r10",
+      "attempt": 2,
+      "assessment_id": "9c6d9cea-016b-48a7-862a-21e7c8e9e277",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка на Python»?"
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка HTTP API на FastAPI»?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Практическая работа с PostgreSQL»?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2218.05
+    },
+    {
+      "case": "r03",
+      "attempt": 3,
+      "assessment_id": "36cb9dd7-7422-4939-a460-5a712e8b71f6",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "evidenced",
+          "evidence": {
+            "segment_id": "s1",
+            "start": 0,
+            "end": 35,
+            "quote": "Писал и сопровождал Python-скрипты."
+          }
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Где вы уже применяли на практике «Самостоятельная разработка HTTP API на FastAPI» и что сделали сами?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Где вы уже применяли на практике «Практическая работа с PostgreSQL» и что сделали сами?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2305.46
+    },
+    {
+      "case": "r05",
+      "attempt": 3,
+      "assessment_id": "a3b90c8b-4de5-4ddc-88e8-59a96c8df796",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Самостоятельная разработка на Python» и какой результат получили?"
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Самостоятельная разработка HTTP API на FastAPI» и какой результат получили?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Что именно вы реализовали лично по требованию «Практическая работа с PostgreSQL» и какой результат получили?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2588.05
+    },
+    {
+      "case": "r07",
+      "attempt": 3,
+      "assessment_id": "af15d01b-143b-4b6d-93b2-b689c08faca6",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Была ли у вас практическая задача по требованию «Самостоятельная разработка на Python»? Опишите свой вклад."
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Была ли у вас практическая задача по требованию «Самостоятельная разработка HTTP API на FastAPI»? Опишите свой вклад."
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "evidenced",
+          "evidence": {
+            "segment_id": "s1",
+            "start": 0,
+            "end": 30,
+            "quote": "Пишу SQL-запросы в PostgreSQL."
+          }
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2662.91
+    },
+    {
+      "case": "r10",
+      "attempt": 3,
+      "assessment_id": "223ae9bf-b429-4f17-93fe-b7508d1a934b",
+      "state": "evidence_ready",
+      "findings": [
+        {
+          "requirement_id": "python",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка на Python»?"
+        },
+        {
+          "requirement_id": "fastapi",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка HTTP API на FastAPI»?"
+        },
+        {
+          "requirement_id": "postgresql",
+          "status": "needs_review",
+          "question": "Какой ваш практический опыт подтверждает требование «Практическая работа с PostgreSQL»?"
+        }
+      ],
+      "http_status": 200,
+      "http_latency_ms": 2249.34
+    }
+  ],
+  "fallback": {
+    "case": "r03",
+    "assessment_id": "72bab501-b9ea-4076-9cd8-161ebb470a68",
+    "state": "manual_review",
+    "findings": [
+      {
+        "requirement_id": "python",
+        "status": "needs_review",
+        "question": "Где вы уже применяли на практике «Самостоятельная разработка на Python» и что сделали сами?"
+      },
+      {
+        "requirement_id": "fastapi",
+        "status": "needs_review",
+        "question": "Где вы уже применяли на практике «Самостоятельная разработка HTTP API на FastAPI» и что сделали сами?"
+      },
+      {
+        "requirement_id": "postgresql",
+        "status": "needs_review",
+        "question": "Где вы уже применяли на практике «Практическая работа с PostgreSQL» и что сделали сами?"
+      }
+    ],
+    "reason": "model_unavailable",
+    "http_status": 200,
+    "http_latency_ms": 120.2
+  },
+  "first_http_ms": 7567.35,
+  "warm_p95_http_ms": 2791.91,
+  "source_tree": "c46082be6e32bae1fd99918c7d9aa00634f4d093"
+}
