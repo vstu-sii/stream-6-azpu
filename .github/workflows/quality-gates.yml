@@ -1,4 +1,4 @@
-name: Lab 4 quality gates
+name: AZPU quality gates
 
 on:
   pull_request:
@@ -8,29 +8,51 @@ permissions:
 
 jobs:
   full-regression:
+    name: ${{ matrix.suite }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [full-regression, lab5-release-regression]
     env:
       MODEL_FILE: .eval-model/qwen3-4b-q4-k-m.gguf
       MODEL_SHA256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+      RELEASE_TAG: v0.5.1-lab
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check out the published release
+        if: matrix.suite == 'lab5-release-regression'
+        run: git worktree add --detach "$RUNNER_TEMP/azpu-release" "refs/tags/$RELEASE_TAG"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: tests/evals/requirements.txt
       - name: Install API dependencies
+        if: matrix.suite == 'full-regression'
         run: python -m pip install -r tests/evals/requirements.txt
       - name: Build the inference backend for this CPU
+        if: matrix.suite == 'full-regression'
         env:
           CMAKE_ARGS: "-DGGML_NATIVE=ON"
           CMAKE_BUILD_PARALLEL_LEVEL: "4"
         # A native wheel is specific to the runner that built it.
         run: python -m pip install --no-cache-dir --no-binary=llama-cpp-python llama-cpp-python==0.3.37
+      - name: Install locked release dependencies for this CPU
+        if: matrix.suite == 'lab5-release-regression'
+        env:
+          CMAKE_ARGS: "-DGGML_NATIVE=ON"
+          CMAKE_BUILD_PARALLEL_LEVEL: "4"
+        run: |
+          python -m pip install --no-cache-dir --no-binary=llama-cpp-python \
+            -r "$RUNNER_TEMP/azpu-release/requirements.lock"
       - name: Validate golden dataset
         run: python docs/quality/golden-dataset/evaluate.py --check
       - name: Verify critical paths and defensive controls
+        if: matrix.suite == 'full-regression'
         run: python -m unittest discover -s tests/lab4 -v
       - name: Restore verified model weights
         uses: actions/cache@v4
@@ -47,11 +69,17 @@ jobs:
             printf '%s  %s\n' "$MODEL_SHA256" "$MODEL_FILE" | sha256sum --check
           fi
       - name: Run full dataset and enforce thresholds
-        run: python tests/evals/quality_gate.py --target . --model "$MODEL_FILE" --out quality-results
+        if: matrix.suite == 'full-regression'
+        run: python tests/evals/quality_gate.py --target . --live-pair --model "$MODEL_FILE" --out quality-results
+      - name: Run the same dataset on the published release
+        if: matrix.suite == 'lab5-release-regression'
+        run: |
+          python tests/evals/quality_gate.py --target "$RUNNER_TEMP/azpu-release" \
+            --release-tag "$RELEASE_TAG" --model "$MODEL_FILE" --out quality-results
       - name: Save regression evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lab4-quality-regression
+          name: ${{ matrix.suite }}
           path: quality-results/
           if-no-files-found: ignore
