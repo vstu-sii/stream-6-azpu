@@ -2,6 +2,8 @@ name: AZPU quality gates
 
 on:
   pull_request:
+  push:
+    tags: ['v*-lab']
 
 permissions:
   contents: read
@@ -18,7 +20,7 @@ jobs:
     env:
       MODEL_FILE: .eval-model/qwen3-4b-q4-k-m.gguf
       MODEL_SHA256: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
-      RELEASE_TAG: v0.5.1-lab
+      RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.5.2-lab' }}
     steps:
       - uses: actions/checkout@v4
         with:
