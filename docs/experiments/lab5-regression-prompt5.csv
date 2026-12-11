@@ -1,0 +1,5 @@
+case,assessment_id,model,prompt_version,state,status,latency_ms,input_tokens,output_tokens,validated_count,error_type,predicted,http_latency_ms
+r03,d036ae0b-ee1c-4823-a0e3-1ad4dc0faa4d,azpu-qwen3-4b.gguf,azpu-segments-2,evidence_ready,ok,11325.91,393,18,1,,python,11333.38
+r05,de368238-ade9-432f-af77-905709c2a08c,azpu-qwen3-4b.gguf,azpu-segments-2,evidence_ready,ok,2545.0,393,22,3,,"fastapi,postgresql,python",2547.65
+r07,f9cc358c-bb76-45ad-869d-d271c6fd8248,azpu-qwen3-4b.gguf,azpu-segments-2,evidence_ready,ok,2193.65,390,20,2,,"postgresql,python",2195.65
+r10,f014183b-c1f2-4885-9d46-a5571650c01c,azpu-qwen3-4b.gguf,azpu-segments-2,evidence_ready,ok,2439.63,396,22,3,,"fastapi,postgresql,python",2441.46

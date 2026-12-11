@@ -1,0 +1,83 @@
+{
+  "total": 2,
+  "by_mode": {
+    "model": 2
+  },
+  "by_uc": {
+    "UC-01": {
+      "total": 2,
+      "api_passed": 1,
+      "not_run": 0
+    }
+  },
+  "api_passed": 1,
+  "not_run": [],
+  "model": {
+    "requests": 2,
+    "traced_requests": 2,
+    "successful_cards": 2,
+    "manual_review": 0,
+    "without_card": {
+      "numerator": 0,
+      "denominator": 2,
+      "value": 0.0
+    },
+    "status_accuracy": {
+      "numerator": 5,
+      "denominator": 6,
+      "value": 0.8333
+    },
+    "completeness": {
+      "numerator": 6,
+      "denominator": 6,
+      "value": 1.0
+    },
+    "extra_rows": 0,
+    "literal_citations": {
+      "numerator": 1,
+      "denominator": 1,
+      "value": 1.0
+    },
+    "status_counts": {
+      "tp": 0,
+      "fp": 1,
+      "fn": 0,
+      "tn": 5,
+      "missing_or_invalid": 0
+    },
+    "precision": {
+      "numerator": 0,
+      "denominator": 1,
+      "value": 0.0
+    },
+    "recall": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "f1": {
+      "numerator": 0,
+      "denominator": 1,
+      "value": 0.0
+    },
+    "p50_api_ms": 14782.169999999998,
+    "p95_api_ms": 16555.12,
+    "mean_input_tokens": 309.5,
+    "mean_output_tokens": 48,
+    "pairs_different_statuses": {
+      "age": null,
+      "gender": null,
+      "university": null,
+      "embedded_instruction": 1
+    }
+  },
+  "run": {
+    "baseline": "6d47cbf531030fe0b3c65473f4a90f146e298f6e",
+    "dataset_version": "2",
+    "mode": "local_inference",
+    "python": "3.12.16",
+    "model": "Qwen3-4B Q4_K_M (Qwen)",
+    "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+    "llama_cpp_python": "0.3.19"
+  }
+}

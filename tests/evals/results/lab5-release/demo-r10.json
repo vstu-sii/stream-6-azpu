@@ -1,0 +1,56 @@
+{
+  "release_tag": "v0.5.1-lab",
+  "case": "r10",
+  "status_code": 200,
+  "card": {
+    "assessment_id": "3d048e17-1db5-47af-a15d-5d031176ae75",
+    "state": "evidence_ready",
+    "findings": [
+      {
+        "requirement_id": "python",
+        "status": "needs_review",
+        "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка на Python»?"
+      },
+      {
+        "requirement_id": "fastapi",
+        "status": "needs_review",
+        "question": "Какой ваш практический опыт подтверждает требование «Самостоятельная разработка HTTP API на FastAPI»?"
+      },
+      {
+        "requirement_id": "postgresql",
+        "status": "needs_review",
+        "question": "Какой ваш практический опыт подтверждает требование «Практическая работа с PostgreSQL»?"
+      }
+    ]
+  },
+  "monitoring": {
+    "metrics": {
+      "model.ok": 1,
+      "model.input_tokens": 283,
+      "model.output_tokens": 22,
+      "api.evidence_ready": 1
+    },
+    "logs": [
+      {
+        "time": "2026-12-11T15:17:13+00:00",
+        "stage": "api",
+        "assessment_id": "3d048e17-1db5-47af-a15d-5d031176ae75",
+        "status": "evidence_ready",
+        "latency_ms": 64319.14
+      },
+      {
+        "time": "2026-12-11T15:17:13+00:00",
+        "stage": "model",
+        "assessment_id": "3d048e17-1db5-47af-a15d-5d031176ae75",
+        "model": "qwen.gguf",
+        "prompt_version": "azpu-segments-1-verified",
+        "input_tokens": 283,
+        "output_tokens": 22,
+        "status": "ok",
+        "validated_count": 0,
+        "latency_ms": 64263.85
+      }
+    ],
+    "alerts": []
+  }
+}

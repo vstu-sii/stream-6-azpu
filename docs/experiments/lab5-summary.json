@@ -1,0 +1,152 @@
+{
+  "holdout": {
+    "quote": {
+      "model": "azpu-qwen3-4b.gguf",
+      "n": 12,
+      "tp": 13,
+      "fp": 4,
+      "fn": 5,
+      "f1": 0.743,
+      "exact": 5,
+      "http_p95_ms": 17486.27,
+      "model_total_seconds": 86.601,
+      "p50_ms": 5965.91,
+      "p95_ms": 17480.35,
+      "mean_input_tokens": 313.75,
+      "mean_output_tokens": 56.416666666666664,
+      "model_errors": 0
+    },
+    "segment": {
+      "model": "azpu-qwen3-4b.gguf",
+      "n": 12,
+      "tp": 18,
+      "fp": 1,
+      "fn": 0,
+      "f1": 0.973,
+      "exact": 11,
+      "http_p95_ms": 5061.59,
+      "model_total_seconds": 29.377,
+      "p50_ms": 2204.18,
+      "p95_ms": 5060.15,
+      "mean_input_tokens": 283.8333333333333,
+      "mean_output_tokens": 19.916666666666668,
+      "model_errors": 0
+    },
+    "prompt5": {
+      "model": "azpu-qwen3-4b.gguf",
+      "n": 12,
+      "tp": 18,
+      "fp": 8,
+      "fn": 0,
+      "f1": 0.818,
+      "exact": 7,
+      "http_p95_ms": 6479.25,
+      "model_total_seconds": 34.244,
+      "p50_ms": 2530.33,
+      "p95_ms": 6477.42,
+      "mean_input_tokens": 396.8333333333333,
+      "mean_output_tokens": 20.333333333333332,
+      "model_errors": 0
+    },
+    "guard5": {
+      "model": "azpu-qwen3-4b.gguf",
+      "n": 12,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "f1": 1.0,
+      "exact": 12,
+      "http_p95_ms": 4707.54,
+      "model_total_seconds": 28.915,
+      "p50_ms": 2202.18,
+      "p95_ms": 4705.46,
+      "mean_input_tokens": 283.8333333333333,
+      "mean_output_tokens": 19.916666666666668,
+      "model_errors": 0
+    },
+    "combined5": {
+      "model": "azpu-qwen3-4b.gguf",
+      "n": 12,
+      "tp": 17,
+      "fp": 0,
+      "fn": 1,
+      "f1": 0.971,
+      "exact": 11,
+      "http_p95_ms": 6514.37,
+      "model_total_seconds": 33.158,
+      "p50_ms": 2462.34,
+      "p95_ms": 6512.93,
+      "mean_input_tokens": 396.8333333333333,
+      "mean_output_tokens": 20.333333333333332,
+      "model_errors": 0
+    }
+  },
+  "regression": {
+    "segment": {
+      "false_confirmed": {
+        "r05": [],
+        "r07": [
+          "python"
+        ],
+        "r10": []
+      },
+      "r03": [
+        "python"
+      ],
+      "r07": [
+        "postgresql",
+        "python"
+      ]
+    },
+    "combined5": {
+      "false_confirmed": {
+        "r05": [],
+        "r07": [],
+        "r10": []
+      },
+      "r03": [
+        "python"
+      ],
+      "r07": [
+        "postgresql"
+      ]
+    },
+    "prompt5": {
+      "false_confirmed": {
+        "r05": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ],
+        "r07": [
+          "python"
+        ],
+        "r10": [
+          "fastapi",
+          "postgresql",
+          "python"
+        ]
+      },
+      "r03": [
+        "python"
+      ],
+      "r07": [
+        "postgresql",
+        "python"
+      ]
+    },
+    "guard5": {
+      "false_confirmed": {
+        "r05": [],
+        "r07": [],
+        "r10": []
+      },
+      "r03": [
+        "python"
+      ],
+      "r07": [
+        "postgresql"
+      ]
+    }
+  }
+}
