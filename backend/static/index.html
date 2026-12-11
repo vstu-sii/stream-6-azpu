@@ -16,6 +16,11 @@
 const button = document.querySelector('#assess');
 const status = document.querySelector('#status');
 const findings = document.querySelector('#findings');
+const manualReview = new Map([
+  ['model_unavailable', 'Модель временно недоступна. Сверьте резюме с требованиями вручную.'],
+  ['invalid_model_output', 'Ответ модели не прошёл проверку. Сверьте резюме с требованиями вручную.'],
+  ['context_limit', 'Резюме и требования превышают лимит модели. Сократите текст или проверьте его вручную.'],
+]);
 
 button.addEventListener('click', async () => {
   button.disabled = true;
@@ -38,8 +43,10 @@ button.addEventListener('click', async () => {
     }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const result = await response.json();
-    const summary = result.state === 'manual_review' ? 'Нужна ручная проверка' : 'Оценка сохранена';
-    status.textContent = `${summary}. ID: ${result.assessment_id}`;
+    const summary = result.state === 'manual_review'
+      ? manualReview.get(result.reason) ?? 'Нужна ручная проверка. Сверьте резюме с требованиями.'
+      : 'Оценка сохранена.';
+    status.textContent = `${summary} ID: ${result.assessment_id}`;
     for (const item of result.findings) {
       const row = document.createElement('li');
       row.textContent = item.evidence?.quote ?? item.question;

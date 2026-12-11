@@ -15,5 +15,9 @@ def record(event, *, prompt, response):
         return
     if os.getenv("AZPU_TRACE_SYNTHETIC_PAYLOADS") == "1":
         event = {**event, "prompt": prompt, "response": response}
-    with Path(target).open("a", encoding="utf-8") as log:
-        log.write(json.dumps(event, ensure_ascii=False) + "\n")
+    try:
+        with Path(target).open("a", encoding="utf-8") as log:
+            log.write(json.dumps(event, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        LOGGER.warning("azpu_trace_unavailable assessment=%s error=%s",
+                       event["assessment_id"], type(exc).__name__)
