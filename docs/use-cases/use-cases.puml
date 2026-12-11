@@ -1,0 +1,16 @@
+@startuml
+left to right direction
+actor "IT-рекрутер" as Recruiter
+
+rectangle "AZPU — первичный разбор резюме" {
+  usecase "UC-01  Проверить отклик\nпо требованиям вакансии" as Assess
+  usecase "UC-02  Подготовить вопросы\nк собеседованию" as Prepare
+  usecase "UC-03  Завершить разбор\nвручную" as Manual
+}
+
+Recruiter -- Assess
+Recruiter -- Prepare
+Recruiter -- Manual
+Prepare ..> Assess : <<extend>>\nесть открытые требования
+Manual ..> Assess : <<extend>>\nавтоматический разбор недоступен
+@enduml
